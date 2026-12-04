@@ -24,8 +24,10 @@ Rebuilder e le funzioni principali risultano operativi.
 | ![Pannello dell'aspirapolvere](docs/screenshots/nineha-vacuum.png) | ![Telecomando Android TV / Fire TV](docs/screenshots/nineha-tv-remote.png) |
 | Dashboard personalizzata | Meteo, orologio e griglia valori |
 | ![Dashboard personalizzata](docs/screenshots/nineha-custom-dashboard.png) | ![Card meteo, orologio e griglia valori](docs/screenshots/nineha-cards.png) |
-| Editor della dashboard | |
-| ![Editor della dashboard](docs/screenshots/nineha-dashboard-editor.png) | |
+| Editor della dashboard | Interfaccia in inglese |
+| ![Editor della dashboard](docs/screenshots/nineha-dashboard-editor.png) | ![Panoramica in inglese](docs/screenshots/nineha-home-en.png) |
+| Scelta della lingua | |
+| ![Impostazioni con la scelta della lingua](docs/screenshots/nineha-language.png) | |
 | Termostato | Menu |
 | ![Pannello dettagli del termostato](docs/screenshots/nineha-climate.png) | ![Menu laterale](docs/screenshots/nineha-menu.png) |
 | Accesso | Verticale |
@@ -98,6 +100,7 @@ make clean package DEMO=1
 
 La build finale precompilata per ARMv7 è disponibile qui:
 
+- [NineHA 0.10.0 build 51](Releases/NineHA-0.10.0-armv7.ipa)
 - [NineHA 0.9.0 build 50](Releases/NineHA-0.9.0-armv7.ipa)
 - [NineHA 0.8.1 build 49](Releases/NineHA-0.8.1-armv7.ipa)
 - [NineHA 0.8.0 build 48](Releases/NineHA-0.8.0-armv7.ipa)
@@ -110,7 +113,7 @@ La build finale precompilata per ARMv7 è disponibile qui:
 Con il dispositivo collegato:
 
 ```bash
-ideviceinstaller install NineHA-0.9.0-armv7.ipa
+ideviceinstaller install NineHA-0.10.0-armv7.ipa
 ```
 
 Per aggiornare un'installazione già presente si può usare invece

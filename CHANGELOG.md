@@ -8,7 +8,8 @@
   applicata subito senza riavviare l'app;
 - numeri, date, giorni della settimana e tempi relativi formattati secondo
   la lingua scelta;
-- la voce di menu "Aggiornamenti" diventa "Impostazioni".
+- la voce di menu "Aggiornamenti" diventa "Impostazioni";
+- nuove schermate: interfaccia in inglese e scelta della lingua.
 
 ## 0.9.0 build 50
 

@@ -6,6 +6,7 @@ packages/
 !Releases/NineHA-0.8.0-armv7.ipa
 !Releases/NineHA-0.8.1-armv7.ipa
 !Releases/NineHA-0.9.0-armv7.ipa
+!Releases/NineHA-0.10.0-armv7.ipa
 *.backup*
 *.bak*
 *.pre*
