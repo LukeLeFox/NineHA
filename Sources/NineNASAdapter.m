@@ -1,4 +1,5 @@
 #import "NineNASAdapter.h"
+#import "NineL10n.h"
 #import "NineLocalConfig.h"
 #import "NineTheme.h"
 
@@ -161,14 +162,14 @@ static NSString *NineNASState(NSDictionary *states, NSString *entityID) {
 }
 
 - (NSString *)statusText {
-    if (self.direction == NineNASDirectionStarting) return @"Avvio in corso…";
-    if (self.direction == NineNASDirectionStopping) return @"Arresto in corso…";
+    if (self.direction == NineNASDirectionStarting) return NL(@"Avvio in corso…");
+    if (self.direction == NineNASDirectionStopping) return NL(@"Arresto in corso…");
 
     switch (self.level) {
-        case NineNASLevelOnline:    return @"Online";
-        case NineNASLevelVMRunning: return @"VM attiva, NAS non raggiungibile";
-        case NineNASLevelOff:       return @"Spento";
-        default:                    return @"Stato non disponibile";
+        case NineNASLevelOnline:    return NL(@"Online");
+        case NineNASLevelVMRunning: return NL(@"VM attiva, NAS non raggiungibile");
+        case NineNASLevelOff:       return NL(@"Spento");
+        default:                    return NL(@"Stato non disponibile");
     }
 }
 

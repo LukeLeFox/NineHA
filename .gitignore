@@ -18,3 +18,4 @@ packages/
 *.pem
 .env
 Sources/NineLocalConfig.user.h
+__pycache__/

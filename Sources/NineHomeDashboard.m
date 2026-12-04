@@ -1,4 +1,5 @@
 #import "NineHomeDashboard.h"
+#import "NineL10n.h"
 #import "NineAreasLoader.h"
 #import "NineControls.h"
 #import "NineCustomDashboards.h"
@@ -123,14 +124,14 @@ static CGFloat const NineTabsHeight = 46;
 - (void)viewDidLoad {
     [super viewDidLoad];
 
-    self.title = @"Home";
+    self.title = NL(@"Home");
     self.view.backgroundColor = NTBackground();
     self.automaticallyAdjustsScrollViewInsets = NO;
     self.edgesForExtendedLayout = UIRectEdgeNone;
 
     self.navigationItem.leftBarButtonItem =
         NineIconBarItem(@"menu", self, @selector(openMenu));
-    self.navigationItem.leftBarButtonItem.accessibilityLabel = @"Menu";
+    self.navigationItem.leftBarButtonItem.accessibilityLabel = NL(@"Menu");
 
     self.currentDashboardID = [NineCustomDashboards
         startDashboardIDForServer:self.auth.serverURL];
@@ -273,20 +274,20 @@ static CGFloat const NineTabsHeight = 46;
 
 - (void)updateNavigationItems {
     NSDictionary *custom = [self currentDashboard];
-    self.title = custom ? custom[@"name"] : (self.locationName ?: @"Home");
+    self.title = custom ? custom[@"name"] : (self.locationName ?: NL(@"Home"));
 
     UIBarButtonItem *search =
         NineIconBarItem(@"magnify", self, @selector(openList));
-    search.accessibilityLabel = @"Cerca entità";
+    search.accessibilityLabel = NL(@"Cerca entità");
 
     UIBarButtonItem *refresh =
         NineIconBarItem(@"refresh", self, @selector(manualRefresh));
-    refresh.accessibilityLabel = @"Aggiorna";
+    refresh.accessibilityLabel = NL(@"Aggiorna");
 
     if (custom) {
         UIBarButtonItem *edit =
             NineIconBarItem(@"pencil", self, @selector(editCurrentDashboard));
-        edit.accessibilityLabel = @"Modifica dashboard";
+        edit.accessibilityLabel = NL(@"Modifica dashboard");
         self.navigationItem.rightBarButtonItems = @[search, edit, refresh];
     } else {
         self.navigationItem.rightBarButtonItems = @[search, refresh];
@@ -326,19 +327,19 @@ static CGFloat const NineTabsHeight = 46;
 
 - (void)createDashboardAddingEntity:(NSString *)entityID {
     UIAlertController *alert = [UIAlertController
-        alertControllerWithTitle:@"Nuova dashboard"
-                         message:@"Scegli un nome, poi aggiungi le entità."
+        alertControllerWithTitle:NL(@"Nuova dashboard")
+                         message:NL(@"Scegli un nome, poi aggiungi le entità.")
                   preferredStyle:UIAlertControllerStyleAlert];
 
     [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
-        field.placeholder = @"Es. Soggiorno sera";
+        field.placeholder = NL(@"Es. Soggiorno sera");
         field.autocapitalizationType = UITextAutocapitalizationTypeSentences;
     }];
 
-    [alert addAction:[UIAlertAction actionWithTitle:@"Annulla"
+    [alert addAction:[UIAlertAction actionWithTitle:NL(@"Annulla")
                                               style:UIAlertActionStyleCancel
                                             handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Crea"
+    [alert addAction:[UIAlertAction actionWithTitle:NL(@"Crea")
                                               style:UIAlertActionStyleDefault
                                             handler:^(UIAlertAction *a) {
         NSString *identifier = [NineCustomDashboards
@@ -361,21 +362,21 @@ static CGFloat const NineTabsHeight = 46;
 
 - (void)showNewDashboardMenu {
     UIAlertController *menu = [UIAlertController
-        alertControllerWithTitle:@"Nuova dashboard"
+        alertControllerWithTitle:NL(@"Nuova dashboard")
                          message:nil
                   preferredStyle:UIAlertControllerStyleActionSheet];
 
-    [menu addAction:[UIAlertAction actionWithTitle:@"Dashboard vuota"
+    [menu addAction:[UIAlertAction actionWithTitle:NL(@"Dashboard vuota")
                                              style:UIAlertActionStyleDefault
                                            handler:^(UIAlertAction *a) {
         [self createDashboardAddingEntity:nil];
     }]];
-    [menu addAction:[UIAlertAction actionWithTitle:@"Importa da Lovelace…"
+    [menu addAction:[UIAlertAction actionWithTitle:NL(@"Importa da Lovelace…")
                                              style:UIAlertActionStyleDefault
                                            handler:^(UIAlertAction *a) {
         [self importFromLovelace];
     }]];
-    [menu addAction:[UIAlertAction actionWithTitle:@"Annulla"
+    [menu addAction:[UIAlertAction actionWithTitle:NL(@"Annulla")
                                              style:UIAlertActionStyleCancel
                                            handler:nil]];
 
@@ -401,7 +402,7 @@ static CGFloat const NineTabsHeight = 46;
         if (!owner) return;
         if (!token.length) {
             [owner.spinner stopAnimating];
-            [owner showError:error.localizedDescription ?: @"Token non disponibile"];
+            [owner showError:error.localizedDescription ?: NL(@"Token non disponibile")];
             return;
         }
 
@@ -423,8 +424,8 @@ static CGFloat const NineTabsHeight = 46;
             }
 
             UIAlertController *menu = [UIAlertController
-                alertControllerWithTitle:@"Dashboard Lovelace"
-                                 message:@"Scegli da quale dashboard importare."
+                alertControllerWithTitle:NL(@"Dashboard Lovelace")
+                                 message:NL(@"Scegli da quale dashboard importare.")
                           preferredStyle:UIAlertControllerStyleActionSheet];
             for (NSDictionary *dashboard in dashboards) {
                 [menu addAction:[UIAlertAction actionWithTitle:dashboard[@"title"]
@@ -433,7 +434,7 @@ static CGFloat const NineTabsHeight = 46;
                     [weakSelf importLovelaceDashboard:dashboard token:token];
                 }]];
             }
-            [menu addAction:[UIAlertAction actionWithTitle:@"Annulla"
+            [menu addAction:[UIAlertAction actionWithTitle:NL(@"Annulla")
                                                      style:UIAlertActionStyleCancel
                                                    handler:nil]];
             [current presentSheet:menu];
@@ -464,7 +465,7 @@ static CGFloat const NineTabsHeight = 46;
         }
 
         if (!views.count) {
-            [owner showError:@"La dashboard non contiene viste importabili."];
+            [owner showError:NL(@"La dashboard non contiene viste importabili.")];
             return;
         }
         if (views.count == 1) {
@@ -473,8 +474,8 @@ static CGFloat const NineTabsHeight = 46;
         }
 
         UIAlertController *menu = [UIAlertController
-            alertControllerWithTitle:@"Vista da importare"
-                             message:@"Ogni vista diventa una dashboard NineHA."
+            alertControllerWithTitle:NL(@"Vista da importare")
+                             message:NL(@"Ogni vista diventa una dashboard NineHA.")
                       preferredStyle:UIAlertControllerStyleActionSheet];
         for (NSUInteger i = 0; i < views.count; i++) {
             NSDictionary *view = views[i];
@@ -485,12 +486,12 @@ static CGFloat const NineTabsHeight = 46;
                 [weakSelf importLovelaceViews:@[view]];
             }]];
         }
-        [menu addAction:[UIAlertAction actionWithTitle:@"Tutte le viste"
+        [menu addAction:[UIAlertAction actionWithTitle:NL(@"Tutte le viste")
                                                  style:UIAlertActionStyleDefault
                                                handler:^(UIAlertAction *a) {
             [weakSelf importLovelaceViews:views];
         }]];
-        [menu addAction:[UIAlertAction actionWithTitle:@"Annulla"
+        [menu addAction:[UIAlertAction actionWithTitle:NL(@"Annulla")
                                                  style:UIAlertActionStyleCancel
                                                handler:nil]];
         [owner presentSheet:menu];
@@ -518,22 +519,22 @@ static CGFloat const NineTabsHeight = 46;
     }
 
     if (!first) {
-        [self showError:@"Nessuna card convertibile nella vista scelta."];
+        [self showError:NL(@"Nessuna card convertibile nella vista scelta.")];
         return;
     }
 
     [self showDashboard:first];
 
     NSString *message = created == 1
-        ? @"Dashboard importata."
-        : [NSString stringWithFormat:@"%ld dashboard importate.", (long)created];
+        ? NL(@"Dashboard importata.")
+        : [NSString stringWithFormat:NL(@"%ld dashboard importate."), (long)created];
     if (skipped) {
         message = [message stringByAppendingFormat:
-            @"\n%ld card senza equivalente nativo sono state ignorate.", (long)skipped];
+            NL(@"\n%ld card senza equivalente nativo sono state ignorate."), (long)skipped];
     }
     message = [message stringByAppendingString:created == 1
-        ? @"\nPuoi modificarla con la matita in alto."
-        : @"\nPuoi modificarle con la matita in alto."];
+        ? NL(@"\nPuoi modificarla con la matita in alto.")
+        : NL(@"\nPuoi modificarle con la matita in alto.")];
     [self showError:message];
 }
 
@@ -542,7 +543,7 @@ static CGFloat const NineTabsHeight = 46;
         dashboardsForServer:self.auth.serverURL];
 
     UIAlertController *menu = [UIAlertController
-        alertControllerWithTitle:@"Aggiungi a dashboard"
+        alertControllerWithTitle:NL(@"Aggiungi a dashboard")
                          message:nil
                   preferredStyle:UIAlertControllerStyleActionSheet];
 
@@ -557,12 +558,12 @@ static CGFloat const NineTabsHeight = 46;
         }]];
     }
 
-    [menu addAction:[UIAlertAction actionWithTitle:@"Nuova dashboard…"
+    [menu addAction:[UIAlertAction actionWithTitle:NL(@"Nuova dashboard…")
                                              style:UIAlertActionStyleDefault
                                            handler:^(UIAlertAction *a) {
         [self createDashboardAddingEntity:entityID];
     }]];
-    [menu addAction:[UIAlertAction actionWithTitle:@"Annulla"
+    [menu addAction:[UIAlertAction actionWithTitle:NL(@"Annulla")
                                              style:UIAlertActionStyleCancel
                                            handler:nil]];
 
@@ -705,7 +706,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     self.areaNames = [NineDemoData areaNames];
     self.areaIcons = [NineDemoData areaIcons];
     self.registry = [NineDemoData registry];
-    self.areasStatus = [NSString stringWithFormat:@"%lu stanze",
+    self.areasStatus = [NSString stringWithFormat:NL(@"%lu stanze"),
         (unsigned long)self.areaNames.count];
     [self rebuildIfNeeded:NO];
     return;
@@ -714,7 +715,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 
     [self.areasLoader cancel];
     self.areasLoader = nil;
-    self.areasStatus = @"stanze in caricamento";
+    self.areasStatus = NL(@"stanze in caricamento");
 
     __weak typeof(self) weakSelf = self;
 
@@ -726,7 +727,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 
             if (authError || !token.length) {
                 owner.requestedAreas = NO;
-                owner.areasStatus = @"token non disponibile";
+                owner.areasStatus = NL(@"token non disponibile");
                 return;
             }
 
@@ -748,7 +749,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
                 if (error) {
                     controller.requestedAreas = NO;
                     controller.areasStatus = [NSString stringWithFormat:
-                        @"WS: %@", error.localizedDescription];
+                        NL(@"WS: %@"), error.localizedDescription];
                     NSLog(@"NineHA registri: %@", error.localizedDescription);
                     return;
                 }
@@ -758,7 +759,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
                 controller.registry = loader.entityRegistry ?: @{};
                 controller.areaIcons = loader.areaIcons ?: @{};
                 controller.areasStatus = [NSString stringWithFormat:
-                    @"%lu stanze", (unsigned long)names.count];
+                    NL(@"%lu stanze"), (unsigned long)names.count];
 
                 [controller rebuildIfNeeded:NO];
                 loader = nil;
@@ -790,14 +791,14 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 
         if (error || !token.length) {
             [owner finishLoad:nil message:
-                error.localizedDescription ?: @"Token mancante"];
+                error.localizedDescription ?: NL(@"Token mancante")];
             return;
         }
 
         NSMutableURLRequest *request =
             [owner requestForPath:@"/api/states" token:token];
         if (!request) {
-            [owner finishLoad:nil message:@"Indirizzo server non valido"];
+            [owner finishLoad:nil message:NL(@"Indirizzo server non valido")];
             return;
         }
 
@@ -819,7 +820,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
             NSInteger code = [(NSHTTPURLResponse *)response statusCode];
             if (code != 200) {
                 [current finishLoad:nil message:
-                    [NSString stringWithFormat:@"HTTP %ld", (long)code]];
+                    [NSString stringWithFormat:NL(@"HTTP %ld"), (long)code]];
                 return;
             }
 
@@ -830,7 +831,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
                 : nil;
 
             if (![json isKindOfClass:[NSArray class]]) {
-                [current finishLoad:nil message:@"Risposta non valida"];
+                [current finishLoad:nil message:NL(@"Risposta non valida")];
                 return;
             }
 
@@ -846,8 +847,8 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         if (!states) {
             [self.spinner stopAnimating];
             [self showBanner:[NSString stringWithFormat:
-                @"Connessione non riuscita: %@",
-                errorMessage ?: @"errore sconosciuto"]];
+                NL(@"Connessione non riuscita: %@"),
+                errorMessage ?: NL(@"errore sconosciuto")]];
             return;
         }
 
@@ -1275,7 +1276,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 
         if (favorites.count) {
             [sections addObject:@{
-                @"title": @"Preferiti",
+                @"title": NL(@"Preferiti"),
                 @"icon": @"star",
                 @"items": favorites
             }];
@@ -1295,7 +1296,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
             for (NSDictionary *section in
                     [self domainSectionsFor:loose iconless:YES]) {
                 NSMutableDictionary *copy = [section mutableCopy];
-                copy[@"subtitle"] = @"Senza stanza";
+                copy[@"subtitle"] = NL(@"Senza stanza");
                 [sections addObject:copy];
             }
         }
@@ -1359,7 +1360,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     for (NSString *key in keys) {
         BOOL home = [key isEqualToString:NineHomeTab];
         BOOL selected = [key isEqualToString:self.selectedTab];
-        NSString *title = home ? @"Panoramica" : key;
+        NSString *title = home ? NL(@"Panoramica") : key;
 
         UIFont *font = NTMediumFont(14);
         CGFloat textWidth = ceilf([title sizeWithAttributes:
@@ -1618,9 +1619,9 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         empty.textColor = NTSecondaryText();
         empty.font = NTFont(15);
         empty.text = self.currentDashboardID
-            ? @"Dashboard vuota.\nTocca la matita in alto per aggiungere entità."
-            : @"Nessuna entità da mostrare.\n"
-               "Usa la ricerca per aggiungere preferiti.";
+            ? NL(@"Dashboard vuota.\nTocca la matita in alto per aggiungere entità.")
+            : NL(@"Nessuna entità da mostrare.\n"
+               "Usa la ricerca per aggiungere preferiti.");
         [self.contentScroll addSubview:empty];
         contentHeight = y + 140;
     }
@@ -1786,7 +1787,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 
     if ([NineNASAdapter isNASEntity:entityID]) {
         [tile setName:[NineNASAdapter configuredTitle]
-                      ?: (entity ? NEName(entity, info) : @"NAS")
+                      ?: (entity ? NEName(entity, info) : NL(@"NAS"))
                 state:[self.nas statusText]
                  icon:[self.nas iconName]
                 color:[self.nas color]
@@ -1797,7 +1798,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     }
 
     if (!entity) {
-        [tile setName:entityID state:@"Non disponibile"
+        [tile setName:entityID state:NL(@"Non disponibile")
                  icon:@"help-circle-outline" color:NTDisabledText()
                active:NO unavailable:YES];
         tile.iconTapEnabled = NO;
@@ -1833,10 +1834,10 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 
         [badge setIcon:count ? @"lightbulb-group" : @"lightbulb-group-off"
                  color:count ? NTHex(0xFFC107, 1) : NTInactive()
-                 title:@"Luci"
-                 value:count == 0 ? @"Tutte spente"
-                     : (count == 1 ? @"1 accesa"
-                        : [NSString stringWithFormat:@"%ld accese", (long)count])];
+                 title:NL(@"Luci")
+                 value:count == 0 ? NL(@"Tutte spente")
+                     : (count == 1 ? NL(@"1 accesa")
+                        : [NSString stringWithFormat:NL(@"%ld accese"), (long)count])];
         return YES;
     }
 
@@ -1965,14 +1966,14 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     if (!on.count) return;
 
     UIAlertController *menu = [UIAlertController
-        alertControllerWithTitle:@"Luci accese"
+        alertControllerWithTitle:NL(@"Luci accese")
                          message:nil
                   preferredStyle:UIAlertControllerStyleActionSheet];
 
     for (NSString *key in [self sortedEntityIDs:on]) {
         NSString *name = NEName(self.stateByID[key], [self registryFor:key]);
         [menu addAction:[UIAlertAction
-            actionWithTitle:[@"Spegni " stringByAppendingString:name]
+            actionWithTitle:[NL(@"Spegni ") stringByAppendingString:name]
                       style:UIAlertActionStyleDefault
                     handler:^(UIAlertAction *action) {
             [self callService:@"turn_off" domain:@"light"
@@ -1980,7 +1981,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         }]];
     }
 
-    [menu addAction:[UIAlertAction actionWithTitle:@"Annulla"
+    [menu addAction:[UIAlertAction actionWithTitle:NL(@"Annulla")
                                              style:UIAlertActionStyleCancel
                                            handler:nil]];
 
@@ -2048,7 +2049,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
                          message:entityID
                   preferredStyle:UIAlertControllerStyleActionSheet];
 
-    [menu addAction:[UIAlertAction actionWithTitle:@"Dettagli"
+    [menu addAction:[UIAlertAction actionWithTitle:NL(@"Dettagli")
                                              style:UIAlertActionStyleDefault
                                            handler:^(UIAlertAction *a) {
         [self showMoreInfo:entityID];
@@ -2057,7 +2058,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     if ([NineNASAdapter isNASEntity:entityID] &&
         [NineNASAdapter forceService] &&
         self.nas.level != NineNASLevelOff) {
-        [menu addAction:[UIAlertAction actionWithTitle:@"Arresto forzato VM"
+        [menu addAction:[UIAlertAction actionWithTitle:NL(@"Arresto forzato VM")
                                                  style:UIAlertActionStyleDestructive
                                                handler:^(UIAlertAction *a) {
             [self requestNASPowerForce:YES];
@@ -2067,8 +2068,8 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     BOOL favorite = [self.favorites containsObject:entityID];
 
     [menu addAction:[UIAlertAction
-        actionWithTitle:favorite ? @"Rimuovi dai preferiti"
-                                 : @"Aggiungi ai preferiti"
+        actionWithTitle:favorite ? NL(@"Rimuovi dai preferiti")
+                                 : NL(@"Aggiungi ai preferiti")
                   style:UIAlertActionStyleDefault
                 handler:^(UIAlertAction *a) {
         if (favorite) {
@@ -2081,13 +2082,13 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     }]];
 
     if (self.currentDashboardID) {
-        [menu addAction:[UIAlertAction actionWithTitle:@"Rimuovi da questa dashboard"
+        [menu addAction:[UIAlertAction actionWithTitle:NL(@"Rimuovi da questa dashboard")
                                                  style:UIAlertActionStyleDestructive
                                                handler:^(UIAlertAction *a) {
             [self removeFromCurrentDashboard:entityID];
         }]];
     } else {
-        [menu addAction:[UIAlertAction actionWithTitle:@"Aggiungi a dashboard…"
+        [menu addAction:[UIAlertAction actionWithTitle:NL(@"Aggiungi a dashboard…")
                                                  style:UIAlertActionStyleDefault
                                                handler:^(UIAlertAction *a) {
             [self chooseDashboardForEntity:entityID source:tile];
@@ -2095,7 +2096,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     }
 
     if (!self.currentDashboardID) {
-        [menu addAction:[UIAlertAction actionWithTitle:@"Nascondi dalla Home"
+        [menu addAction:[UIAlertAction actionWithTitle:NL(@"Nascondi dalla Home")
                                                  style:UIAlertActionStyleDestructive
                                                handler:^(UIAlertAction *a) {
             [self.hiddenEntities addObject:entityID];
@@ -2108,7 +2109,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         }]];
     }
 
-    [menu addAction:[UIAlertAction actionWithTitle:@"Annulla"
+    [menu addAction:[UIAlertAction actionWithTitle:NL(@"Annulla")
                                              style:UIAlertActionStyleCancel
                                            handler:nil]];
 
@@ -2228,7 +2229,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         }]];
     }
 
-    [menu addAction:[UIAlertAction actionWithTitle:@"Annulla"
+    [menu addAction:[UIAlertAction actionWithTitle:NL(@"Annulla")
                                              style:UIAlertActionStyleCancel
                                            handler:nil]];
 
@@ -2250,7 +2251,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     }
     NSDictionary *entity = entityID ? self.stateByID[entityID] : nil;
     return [NineNASAdapter configuredTitle]
-        ?: (entity ? NEName(entity, [self registryFor:entityID]) : @"NAS");
+        ?: (entity ? NEName(entity, [self registryFor:entityID]) : NL(@"NAS"));
 }
 
 - (void)requestNASPowerForce:(BOOL)force {
@@ -2261,27 +2262,27 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     BOOL on = self.nas.poweredOn;
     NSString *name = [self nasName];
 
-    NSString *title = force ? @"Arresto forzato"
-        : (on ? [@"Spegni " stringByAppendingString:name]
-              : [@"Accendi " stringByAppendingString:name]);
+    NSString *title = force ? NL(@"Arresto forzato")
+        : (on ? [NL(@"Spegni ") stringByAppendingString:name]
+              : [NL(@"Accendi ") stringByAppendingString:name]);
 
     NSString *message = force
-        ? @"La VM verrà fermata immediatamente. I dati non salvati "
-           "potrebbero andare persi."
-        : (on ? @"Il NAS verrà spento in modo sicuro (graceful)."
-              : @"Il NAS verrà avviato.");
+        ? NL(@"La VM verrà fermata immediatamente. I dati non salvati "
+           "potrebbero andare persi.")
+        : (on ? NL(@"Il NAS verrà spento in modo sicuro (graceful).")
+              : NL(@"Il NAS verrà avviato."));
 
     UIAlertController *alert = [UIAlertController
         alertControllerWithTitle:title
                          message:message
                   preferredStyle:UIAlertControllerStyleAlert];
 
-    [alert addAction:[UIAlertAction actionWithTitle:@"Annulla"
+    [alert addAction:[UIAlertAction actionWithTitle:NL(@"Annulla")
                                               style:UIAlertActionStyleCancel
                                             handler:nil]];
 
     [alert addAction:[UIAlertAction
-        actionWithTitle:force ? @"Arresta" : (on ? @"Spegni" : @"Accendi")
+        actionWithTitle:force ? NL(@"Arresta") : (on ? NL(@"Spegni") : NL(@"Accendi"))
                   style:force ? UIAlertActionStyleDestructive
                               : UIAlertActionStyleDefault
                 handler:^(UIAlertAction *action) {
@@ -2402,7 +2403,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 
     if (![self serviceAllowed:service domain:domain entity:entity data:data]) {
         [self showError:[NSString stringWithFormat:
-            @"Comando non consentito: %@.%@", domain, service]];
+            NL(@"Comando non consentito: %@.%@"), domain, service]];
         return;
     }
 
@@ -2414,14 +2415,14 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     if (sensitive && !confirmed) {
         NSString *name = NEName(entity, [self registryFor:entityID]);
         UIAlertController *alert = [UIAlertController
-            alertControllerWithTitle:@"Conferma azione"
+            alertControllerWithTitle:NL(@"Conferma azione")
                              message:[NSString stringWithFormat:
-                                 @"Eseguire \"%@\"?", name]
+                                 NL(@"Eseguire \"%@\"?"), name]
                       preferredStyle:UIAlertControllerStyleAlert];
-        [alert addAction:[UIAlertAction actionWithTitle:@"Annulla"
+        [alert addAction:[UIAlertAction actionWithTitle:NL(@"Annulla")
                                                   style:UIAlertActionStyleCancel
                                                 handler:nil]];
-        [alert addAction:[UIAlertAction actionWithTitle:@"Esegui"
+        [alert addAction:[UIAlertAction actionWithTitle:NL(@"Esegui")
                                                   style:UIAlertActionStyleDefault
                                                 handler:^(UIAlertAction *a) {
             [self callService:service domain:domain entityID:entityID
@@ -2454,7 +2455,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 
         if (error || !token.length) {
             [owner showError:error.localizedDescription
-                ?: @"Credenziali non disponibili"];
+                ?: NL(@"Credenziali non disponibili")];
             return;
         }
 
@@ -2486,7 +2487,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
                     [current showError:networkError
                         ? networkError.localizedDescription
                         : [NSString stringWithFormat:
-                            @"Comando non riuscito: HTTP %ld", (long)code]];
+                            NL(@"Comando non riuscito: HTTP %ld"), (long)code]];
                     // Ripristina eventuali stati ottimistici.
                     [current updateDisplayedEntities:nil];
                 } else if (!current.liveConnected) {
@@ -2504,10 +2505,10 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         if (self.presentedViewController) return;
 
         UIAlertController *alert = [UIAlertController
-            alertControllerWithTitle:@"NineHA"
+            alertControllerWithTitle:NL(@"NineHA")
                              message:message
                       preferredStyle:UIAlertControllerStyleAlert];
-        [alert addAction:[UIAlertAction actionWithTitle:@"OK"
+        [alert addAction:[UIAlertAction actionWithTitle:NL(@"OK")
                                                   style:UIAlertActionStyleDefault
                                                 handler:nil]];
         [self presentViewController:alert animated:YES completion:nil];
@@ -2638,7 +2639,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 
     UILabel *name = [[UILabel alloc]
         initWithFrame:CGRectMake(58, 28, panelWidth - 70, 34)];
-    name.text = self.locationName ?: @"Home";
+    name.text = self.locationName ?: NL(@"Home");
     name.font = NTMediumFont(20);
     name.textColor = NTText();
     [panel addSubview:name];
@@ -2649,7 +2650,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     [panel addSubview:divider];
 
     NSMutableArray *items = [NSMutableArray arrayWithObject:
-        @[@1, @"view-dashboard", @"Panoramica"]];
+        @[@1, @"view-dashboard", NL(@"Panoramica")]];
 
     NSArray *dashboards = [NineCustomDashboards
         dashboardsForServer:self.auth.serverURL];
@@ -2659,14 +2660,14 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     }
 
     [items addObjectsFromArray:@[
-        @[@9, @"plus", @"Nuova dashboard"],
+        @[@9, @"plus", NL(@"Nuova dashboard")],
         @[@0, @"", @""],
-        @[@2, @"format-list-bulleted", @"Entità"],
-        @[@3, @"refresh", @"Aggiorna"],
+        @[@2, @"format-list-bulleted", NL(@"Entità")],
+        @[@3, @"refresh", NL(@"Aggiorna")],
         @[@0, @"", @""],
-        @[@4, @"server-network", @"Server"],
-        @[@5, @"cog", @"Aggiornamenti"],
-        @[@6, @"account-key", @"Configurazione e accesso"]
+        @[@4, @"server-network", NL(@"Server")],
+        @[@5, @"cog", NL(@"Impostazioni")],
+        @[@6, @"account-key", NL(@"Configurazione e accesso")]
     ]];
 
     // Voci scorrevoli: le dashboard possono essere molte.
@@ -2747,8 +2748,8 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     connection.autoresizingMask = UIViewAutoresizingFlexibleTopMargin;
     connection.font = NTFont(12);
     connection.textColor = NTSecondaryText();
-    connection.text = [NSString stringWithFormat:@"%@ · %lu entità · %@",
-        self.liveConnected ? @"Live" : @"REST",
+    connection.text = [NSString stringWithFormat:NL(@"%@ · %lu entità · %@"),
+        self.liveConnected ? NL(@"Live") : NL(@"REST"),
         (unsigned long)self.stateByID.count,
         self.areasStatus ?: @""];
     [panel addSubview:connection];
@@ -2759,7 +2760,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     footer.numberOfLines = 2;
     footer.font = NTFont(12);
     footer.textColor = NTDisabledText();
-    footer.text = [NSString stringWithFormat:@"NineHA %@\n%@",
+    footer.text = [NSString stringWithFormat:NL(@"NineHA %@\n%@"),
         version ?: @"", self.auth.serverURL ?: @""];
     footer.lineBreakMode = NSLineBreakByTruncatingMiddle;
     [panel addSubview:footer];
@@ -2787,6 +2788,14 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 // Comandi letti da Documents/nineha-cmd.txt, per collaudo via SSH.
 // Nessun comando invia servizi a Home Assistant.
 - (void)debugPoll {
+    // Una dashboard rimossa dalla navigazione (es. cambio lingua)
+    // non deve più leggere comandi né restare in memoria.
+    if (!self.navigationController) {
+        [self.debugTimer invalidate];
+        self.debugTimer = nil;
+        return;
+    }
+
     NSString *documents = NSSearchPathForDirectoriesInDomains(
         NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
     NSString *path = [documents stringByAppendingPathComponent:@"nineha-cmd.txt"];
@@ -2891,6 +2900,8 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
                     [NineCustomDashboards deleteDashboardWithID:dash[@"id"]
                                                          server:self.auth.serverURL];
             }
+        } else if ([command isEqualToString:@"lang"]) {
+            NLSetPreferredLanguage([argument isEqualToString:@"system"] ? nil : argument);
         } else if ([command isEqualToString:@"rotate"]) {
             UIInterfaceOrientation orientation =
                 [argument isEqualToString:@"p"]

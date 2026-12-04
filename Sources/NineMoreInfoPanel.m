@@ -1,4 +1,5 @@
 #import "NineMoreInfoPanel.h"
+#import "NineL10n.h"
 #import "NineControls.h"
 #import "NineEntity.h"
 #import "NineIcons.h"
@@ -165,7 +166,7 @@ static NSSet *NineSafeCoverClasses(void) {
     [self.closeButton addTarget:self
                          action:@selector(dismiss)
                forControlEvents:UIControlEventTouchUpInside];
-    self.closeButton.accessibilityLabel = @"Chiudi";
+    self.closeButton.accessibilityLabel = NL(@"Chiudi");
     [self.card addSubview:self.closeButton];
 
     self.titleLabel = [self labelWithFont:NTMediumFont(18) color:NTText()];
@@ -194,7 +195,7 @@ static NSSet *NineSafeCoverClasses(void) {
 
             self.powerButton = NineRoundButton(@"power", 52,
                 NTHex(0x9E9E9E, .2f), NTText());
-            self.powerButton.accessibilityLabel = @"Accendi o spegni";
+            self.powerButton.accessibilityLabel = NL(@"Accendi o spegni");
             [self.powerButton addTarget:self
                                  action:@selector(togglePower)
                        forControlEvents:UIControlEventTouchUpInside];
@@ -223,9 +224,9 @@ static NSSet *NineSafeCoverClasses(void) {
                 [NEAttributes(self.entity)[@"supported_features"] integerValue];
             NSMutableArray *buttons = [NSMutableArray array];
             NSArray *specs = @[
-                @[@"arrow-up", @"open_cover", @1, @"Apri"],
-                @[@"stop", @"stop_cover", @8, @"Ferma"],
-                @[@"arrow-down", @"close_cover", @2, @"Chiudi"]
+                @[@"arrow-up", @"open_cover", @1, NL(@"Apri")],
+                @[@"stop", @"stop_cover", @8, NL(@"Ferma")],
+                @[@"arrow-down", @"close_cover", @2, NL(@"Chiudi")]
             ];
             for (NSArray *spec in specs) {
                 if (!(features & [spec[2] integerValue])) continue;
@@ -247,11 +248,11 @@ static NSSet *NineSafeCoverClasses(void) {
             UIButton *minus = NineRoundButton(@"minus", 64,
                 NTHex(0xFF8100, .2f), NTText());
             minus.tag = -1;
-            minus.accessibilityLabel = @"Diminuisci temperatura";
+            minus.accessibilityLabel = NL(@"Diminuisci temperatura");
             UIButton *plus = NineRoundButton(@"plus", 64,
                 NTHex(0xFF8100, .2f), NTText());
             plus.tag = 1;
-            plus.accessibilityLabel = @"Aumenta temperatura";
+            plus.accessibilityLabel = NL(@"Aumenta temperatura");
             for (UIButton *button in @[minus, plus]) {
                 [button addTarget:self
                            action:@selector(temperatureStep:)
@@ -272,8 +273,8 @@ static NSSet *NineSafeCoverClasses(void) {
             break;
 
         case NineInfoKindAction: {
-            NSString *title = [domain isEqualToString:@"scene"] ? @"Attiva"
-                : [domain isEqualToString:@"script"] ? @"Esegui" : @"Premi";
+            NSString *title = [domain isEqualToString:@"scene"] ? NL(@"Attiva")
+                : [domain isEqualToString:@"script"] ? NL(@"Esegui") : NL(@"Premi");
             UIButton *run = NinePillButton(title, NTPrimary(), [UIColor whiteColor]);
             [run addTarget:self
                     action:@selector(runAction)
@@ -292,7 +293,7 @@ static NSSet *NineSafeCoverClasses(void) {
                       action:@selector(nasGraceful)
             forControlEvents:UIControlEventTouchUpInside];
 
-            UIButton *force = NinePillButton(@"Arresto forzato VM",
+            UIButton *force = NinePillButton(NL(@"Arresto forzato VM"),
                 NTHex(0xDB4437, .18f), NTHex(0xFF6E60, 1));
             [force addTarget:self
                       action:@selector(nasForce)
@@ -446,11 +447,11 @@ static NSSet *NineSafeCoverClasses(void) {
 
     if ([domain isEqualToString:@"weather"]) {
         NSArray *specs = @[
-            @[@"humidity", @"Umidità", @"%"],
-            @[@"pressure", @"Pressione", @"pressure_unit"],
-            @[@"wind_speed", @"Vento", @"wind_speed_unit"],
-            @[@"visibility", @"Visibilità", @"visibility_unit"],
-            @[@"dew_point", @"Punto di rugiada", @"temperature_unit"]
+            @[@"humidity", NL(@"Umidità"), @"%"],
+            @[@"pressure", NL(@"Pressione"), @"pressure_unit"],
+            @[@"wind_speed", NL(@"Vento"), @"wind_speed_unit"],
+            @[@"visibility", NL(@"Visibilità"), @"visibility_unit"],
+            @[@"dew_point", NL(@"Punto di rugiada"), @"temperature_unit"]
         ];
         for (NSArray *spec in specs) {
             NSNumber *value = attrs[spec[0]];
@@ -465,7 +466,7 @@ static NSSet *NineSafeCoverClasses(void) {
                [domain isEqualToString:@"device_tracker"]) {
         NSString *source = attrs[@"source"];
         if ([source isKindOfClass:[NSString class]])
-            [lines addObject:[@"Origine: " stringByAppendingString:source]];
+            [lines addObject:[NL(@"Origine: ") stringByAppendingString:source]];
     }
 
     return [lines componentsJoinedByString:@"\n"];
@@ -480,13 +481,13 @@ static NSSet *NineSafeCoverClasses(void) {
 
     self.titleLabel.text = self.nas
         ? ([NineNASAdapter configuredTitle] ?: name) : name;
-    self.subtitleLabel.text = self.area.length ? self.area : @"Senza stanza";
+    self.subtitleLabel.text = self.area.length ? self.area : NL(@"Senza stanza");
     self.stateLabel.text = NEStateText(entity, self.registry);
     self.stateLabel.textColor = NTText();
 
     NSString *changed = NERelativeTime(entity[@"last_changed"]);
     self.detailLabel.text = changed
-        ? [@"Ultima modifica: " stringByAppendingString:changed] : @"";
+        ? [NL(@"Ultima modifica: ") stringByAppendingString:changed] : @"";
 
     UIColor *activeColor = NEActiveColor(entity);
 
@@ -548,7 +549,7 @@ static NSSet *NineSafeCoverClasses(void) {
             // Il livello è aggiornato dalla dashboard.
             NSString *nasChanged = NERelativeTime(self.nas.lastChanged);
             self.detailLabel.text = nasChanged
-                ? [@"Ultima modifica: " stringByAppendingString:nasChanged] : @"";
+                ? [NL(@"Ultima modifica: ") stringByAppendingString:nasChanged] : @"";
             self.stateLabel.text = [self.nas statusText];
             self.stateLabel.textColor = [self.nas color];
             self.bigIcon.iconName = [self.nas iconName];
@@ -559,7 +560,7 @@ static NSSet *NineSafeCoverClasses(void) {
             UIButton *power = self.pillButtons[0];
             UIButton *force = self.pillButtons[1];
             BOOL on = self.nas.poweredOn;
-            [power setTitle:on ? @"Spegni NAS (graceful)" : @"Accendi NAS"
+            [power setTitle:on ? NL(@"Spegni NAS (graceful)") : NL(@"Accendi NAS")
                    forState:UIControlStateNormal];
             power.backgroundColor = on ? NTHex(0xFFA600, .22f) : NTPrimary();
             [power setTitleColor:on ? NTWarning() : [UIColor whiteColor]
@@ -736,21 +737,21 @@ static NSInteger const NineVacuumTurnOn = 1, NineVacuumPause = 4,
 
     if (features & (NineMediaTurnOn | NineMediaTurnOff)) {
         [transport addObject:[self deviceButton:@"power" action:@"svc:__power"
-            label:@"Accendi o spegni" diameter:52 caption:NO]];
+            label:NL(@"Accendi o spegni") diameter:52 caption:NO]];
     }
     if (features & NineMediaPrevious) {
         [transport addObject:[self deviceButton:@"skip-previous"
-            action:@"svc:media_previous_track" label:@"Precedente"
+            action:@"svc:media_previous_track" label:NL(@"Precedente")
             diameter:52 caption:NO]];
     }
     if (features & (NineMediaPause | NineMediaPlay)) {
         [transport addObject:[self deviceButton:@"play-pause"
-            action:@"svc:media_play_pause" label:@"Riproduci o pausa"
+            action:@"svc:media_play_pause" label:NL(@"Riproduci o pausa")
             diameter:52 caption:NO]];
     }
     if (features & NineMediaNext) {
         [transport addObject:[self deviceButton:@"skip-next"
-            action:@"svc:media_next_track" label:@"Successivo"
+            action:@"svc:media_next_track" label:NL(@"Successivo")
             diameter:52 caption:NO]];
     }
     self.transportButtons = transport;
@@ -760,11 +761,11 @@ static NSInteger const NineVacuumTurnOn = 1, NineVacuumPause = 4,
     if (self.related[@"remote"]) {
         // Croce direzionale: su, sinistra, OK, destra, giù.
         NSArray *pad = @[
-            @[@"chevron-up", @"key:UP", @"Su"],
-            @[@"chevron-left", @"key:LEFT", @"Sinistra"],
-            @[@"circle-medium", @"key:CENTER", @"OK"],
-            @[@"chevron-right", @"key:RIGHT", @"Destra"],
-            @[@"chevron-down", @"key:DOWN", @"Giù"]
+            @[@"chevron-up", @"key:UP", NL(@"Su")],
+            @[@"chevron-left", @"key:LEFT", NL(@"Sinistra")],
+            @[@"circle-medium", @"key:CENTER", NL(@"OK")],
+            @[@"chevron-right", @"key:RIGHT", NL(@"Destra")],
+            @[@"chevron-down", @"key:DOWN", NL(@"Giù")]
         ];
         for (NSArray *spec in pad) {
             [remote addObject:[self deviceButton:spec[0] action:spec[1]
@@ -772,11 +773,11 @@ static NSInteger const NineVacuumTurnOn = 1, NineVacuumPause = 4,
         }
 
         NSArray *extra = @[
-            @[@"arrow-left", @"key:BACK", @"Indietro"],
-            @[@"home", @"key:HOME", @"Home"],
-            @[@"menu", @"key:MENU", @"Menu"],
-            @[@"volume-minus", @"key:VOLUME_DOWN", @"Volume giù"],
-            @[@"volume-plus", @"key:VOLUME_UP", @"Volume su"]
+            @[@"arrow-left", @"key:BACK", NL(@"Indietro")],
+            @[@"home", @"key:HOME", NL(@"Home")],
+            @[@"menu", @"key:MENU", NL(@"Menu")],
+            @[@"volume-minus", @"key:VOLUME_DOWN", NL(@"Volume giù")],
+            @[@"volume-plus", @"key:VOLUME_UP", NL(@"Volume su")]
         ];
         for (NSArray *spec in extra) {
             [remote addObject:[self deviceButton:spec[0] action:spec[1]
@@ -784,19 +785,19 @@ static NSInteger const NineVacuumTurnOn = 1, NineVacuumPause = 4,
         }
     } else if (features & (NineMediaVolumeStep | NineMediaVolumeSet)) {
         [transport addObject:[self deviceButton:@"volume-minus"
-            action:@"svc:volume_down" label:@"Volume giù" diameter:52 caption:NO]];
+            action:@"svc:volume_down" label:NL(@"Volume giù") diameter:52 caption:NO]];
         [transport addObject:[self deviceButton:@"volume-plus"
-            action:@"svc:volume_up" label:@"Volume su" diameter:52 caption:NO]];
+            action:@"svc:volume_up" label:NL(@"Volume su") diameter:52 caption:NO]];
         if (features & NineMediaVolumeMute) {
             [transport addObject:[self deviceButton:@"volume-off"
-                action:@"svc:__mute" label:@"Silenzia" diameter:52 caption:NO]];
+                action:@"svc:__mute" label:NL(@"Silenzia") diameter:52 caption:NO]];
         }
         self.transportButtons = transport;
     }
     self.remoteButtons = remote;
 
     if (features & NineMediaSelectSource) {
-        self.choiceButton = NinePillButton(@"Sorgente",
+        self.choiceButton = NinePillButton(NL(@"Sorgente"),
             NTHex(0x03A9F4, .16f), NTPrimary());
         [self.choiceButton addTarget:self action:@selector(chooseSource)
                     forControlEvents:UIControlEventTouchUpInside];
@@ -812,35 +813,35 @@ static NSInteger const NineVacuumTurnOn = 1, NineVacuumPause = 4,
 
     if (features & (NineVacuumStart | NineVacuumTurnOn)) {
         [buttons addObject:[self deviceButton:@"play" action:@"svc:start"
-            label:@"Avvia" diameter:60 caption:YES]];
+            label:NL(@"Avvia") diameter:60 caption:YES]];
     }
     if (features & NineVacuumPause) {
         [buttons addObject:[self deviceButton:@"pause" action:@"svc:pause"
-            label:@"Pausa" diameter:60 caption:YES]];
+            label:NL(@"Pausa") diameter:60 caption:YES]];
     }
     if (features & NineVacuumStop) {
         [buttons addObject:[self deviceButton:@"stop" action:@"svc:stop"
-            label:@"Ferma" diameter:60 caption:YES]];
+            label:NL(@"Ferma") diameter:60 caption:YES]];
     }
     if (features & NineVacuumReturnHome) {
         [buttons addObject:[self deviceButton:@"home-import-outline"
-            action:@"svc:return_to_base" label:@"Alla base"
+            action:@"svc:return_to_base" label:NL(@"Alla base")
             diameter:60 caption:YES]];
     }
     if (features & NineVacuumLocate) {
         [buttons addObject:[self deviceButton:@"map-marker"
-            action:@"svc:locate" label:@"Trova" diameter:60 caption:YES]];
+            action:@"svc:locate" label:NL(@"Trova") diameter:60 caption:YES]];
     }
     if (features & NineVacuumCleanSpot) {
         [buttons addObject:[self deviceButton:@"target"
-            action:@"svc:clean_spot" label:@"Spot" diameter:60 caption:YES]];
+            action:@"svc:clean_spot" label:NL(@"Spot") diameter:60 caption:YES]];
     }
     self.transportButtons = buttons;
 
     NSArray *speeds = NEAttributes(self.entity)[@"fan_speed_list"];
     if ((features & NineVacuumFanSpeed) &&
         [speeds isKindOfClass:[NSArray class]] && speeds.count) {
-        self.choiceButton = NinePillButton(@"Aspirazione",
+        self.choiceButton = NinePillButton(NL(@"Aspirazione"),
             NTHex(0x009688, .18f), NTHex(0x4DB6AC, 1));
         [self.choiceButton addTarget:self action:@selector(chooseFanSpeed)
                     forControlEvents:UIControlEventTouchUpInside];
@@ -925,7 +926,7 @@ static NSInteger const NineVacuumTurnOn = 1, NineVacuumPause = 4,
         NSString *source = [attrs[@"source"] isKindOfClass:[NSString class]]
             ? attrs[@"source"] : nil;
         [self.choiceButton setTitle:source.length
-            ? [@"Sorgente: " stringByAppendingString:source] : @"Scegli sorgente"
+            ? [NL(@"Sorgente: ") stringByAppendingString:source] : NL(@"Scegli sorgente")
                            forState:UIControlStateNormal];
         NSArray *sources = attrs[@"source_list"];
         BOOL hasSources = [sources isKindOfClass:[NSArray class]] && sources.count;
@@ -936,16 +937,16 @@ static NSInteger const NineVacuumTurnOn = 1, NineVacuumPause = 4,
         NSDictionary *battery = batteryID ? self.relatedStates[batteryID] : nil;
         id level = attrs[@"battery_level"];
         if (battery && !NEIsUnavailable(battery)) {
-            [details addObject:[@"Batteria " stringByAppendingString:
+            [details addObject:[NL(@"Batteria ") stringByAppendingString:
                 NEStateText(battery, nil)]];
         } else if ([level isKindOfClass:[NSNumber class]]) {
-            [details addObject:[NSString stringWithFormat:@"Batteria %@ %%", level]];
+            [details addObject:[NSString stringWithFormat:NL(@"Batteria %@ %%"), level]];
         }
 
         NSString *speed = [attrs[@"fan_speed"] isKindOfClass:[NSString class]]
             ? attrs[@"fan_speed"] : nil;
         [self.choiceButton setTitle:speed.length
-            ? [@"Aspirazione: " stringByAppendingString:speed] : @"Aspirazione"
+            ? [NL(@"Aspirazione: ") stringByAppendingString:speed] : NL(@"Aspirazione")
                            forState:UIControlStateNormal];
         self.choiceButton.enabled = !unavailable;
         self.choiceButton.alpha = unavailable ? .4f : 1;
@@ -1004,7 +1005,7 @@ static NSInteger const NineVacuumTurnOn = 1, NineVacuumPause = 4,
     if (![sources isKindOfClass:[NSArray class]] || !sources.count) return;
 
     __weak typeof(self) weakSelf = self;
-    [self.delegate moreInfo:self chooseFrom:sources title:@"Sorgente"
+    [self.delegate moreInfo:self chooseFrom:sources title:NL(@"Sorgente")
                     current:attrs[@"source"] source:self.choiceButton
                  completion:^(NSString *choice) {
         [weakSelf call:@"select_source" data:@{@"source": choice}];
@@ -1017,7 +1018,7 @@ static NSInteger const NineVacuumTurnOn = 1, NineVacuumPause = 4,
     if (![speeds isKindOfClass:[NSArray class]] || !speeds.count) return;
 
     __weak typeof(self) weakSelf = self;
-    [self.delegate moreInfo:self chooseFrom:speeds title:@"Aspirazione"
+    [self.delegate moreInfo:self chooseFrom:speeds title:NL(@"Aspirazione")
                     current:attrs[@"fan_speed"] source:self.choiceButton
                  completion:^(NSString *choice) {
         [weakSelf call:@"set_fan_speed" data:@{@"fan_speed": choice}];

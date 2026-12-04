@@ -1,4 +1,5 @@
 #import "NineDashboard.h"
+#import "NineL10n.h"
 #import "NineEntity.h"
 #import "NineIcons.h"
 #import "NineTheme.h"
@@ -66,7 +67,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 - (void)viewDidLoad {
     [super viewDidLoad];
 
-    self.title = @"Entità";
+    self.title = NL(@"Entità");
 
     self.navigationItem.rightBarButtonItem =
         NineIconBarItem(@"refresh", self, @selector(fetchStates));
@@ -87,7 +88,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     self.search = [[UISearchBar alloc]
         initWithFrame:CGRectMake(4, 4, width - 8, 48)];
     self.search.delegate = self;
-    self.search.placeholder = @"Cerca entità";
+    self.search.placeholder = NL(@"Cerca entità");
     self.search.searchBarStyle = UISearchBarStyleMinimal;
     self.search.barStyle = UIBarStyleBlack;
     self.search.keyboardAppearance = UIKeyboardAppearanceDark;
@@ -96,7 +97,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     [header addSubview:self.search];
 
     self.filter = [[UISegmentedControl alloc]
-        initWithItems:@[@"Tutte", @"Comandi", @"Preferiti", @"Nascoste"]];
+        initWithItems:@[NL(@"Tutte"), NL(@"Comandi"), NL(@"Preferiti"), NL(@"Nascoste")]];
     self.filter.frame = CGRectMake(12, 56, width - 24, 32);
     self.filter.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     self.filter.selectedSegmentIndex = 0;
@@ -182,7 +183,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     [self withToken:^(NSString *token, NSError *error) {
         if (error || !token.length) {
             [self finishFetch:nil message:
-                error.localizedDescription ?: @"Token non disponibile"];
+                error.localizedDescription ?: NL(@"Token non disponibile")];
             return;
         }
 
@@ -213,7 +214,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
             if (status != 200) {
                 [self finishFetch:nil message:
                     [NSString stringWithFormat:
-                        @"Errore HTTP %ld", (long)status]];
+                        NL(@"Errore HTTP %ld"), (long)status]];
                 return;
             }
 
@@ -225,7 +226,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 
             if (![json isKindOfClass:[NSArray class]]) {
                 [self finishFetch:nil
-                          message:@"Risposta JSON non valida"];
+                          message:NL(@"Risposta JSON non valida")];
                 return;
             }
 
@@ -256,7 +257,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         }
     }
 
-    return name ?: @"Entità";
+    return name ?: NL(@"Entità");
 }
 
 - (void)applyFilter {
@@ -393,12 +394,12 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 - (void)showError:(NSString *)message {
     dispatch_async(dispatch_get_main_queue(), ^{
         UIAlertController *alert = [UIAlertController
-            alertControllerWithTitle:@"NineHA"
+            alertControllerWithTitle:NL(@"NineHA")
                              message:message
                       preferredStyle:UIAlertControllerStyleAlert];
 
         [alert addAction:[UIAlertAction
-            actionWithTitle:@"OK"
+            actionWithTitle:NL(@"OK")
                       style:UIAlertActionStyleDefault
                     handler:nil]];
 
@@ -422,7 +423,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     [self withToken:^(NSString *token, NSError *error) {
         if (error || !token.length) {
             [self showError:error.localizedDescription
-                ?: @"Token non disponibile"];
+                ?: NL(@"Token non disponibile")];
             return;
         }
 
@@ -448,7 +449,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
                          error:&jsonError];
 
         if (jsonError || !req.HTTPBody) {
-            [self showError:@"Errore preparazione comando"];
+            [self showError:NL(@"Errore preparazione comando")];
             return;
         }
 
@@ -468,7 +469,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 
             if (status != 200 && status != 201) {
                 [self showError:[NSString stringWithFormat:
-                    @"Comando non riuscito: HTTP %ld",
+                    NL(@"Comando non riuscito: HTTP %ld"),
                     (long)status]];
                 return;
             }
@@ -497,7 +498,7 @@ didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     UIAlertController *menu = [UIAlertController
         alertControllerWithTitle:name
                          message:[NSString stringWithFormat:
-                            @"%@\nStato: %@",
+                            NL(@"%@\nStato: %@"),
                             entityID, state ?: @"N/D"]
                   preferredStyle:UIAlertControllerStyleActionSheet];
 
@@ -505,8 +506,8 @@ didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
 
     [menu addAction:[UIAlertAction
         actionWithTitle:favorite
-            ? @"Rimuovi dai preferiti"
-            : @"Aggiungi ai preferiti"
+            ? NL(@"Rimuovi dai preferiti")
+            : NL(@"Aggiungi ai preferiti")
                   style:UIAlertActionStyleDefault
                 handler:^(UIAlertAction *action) {
 
@@ -524,8 +525,8 @@ didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
 
     [menu addAction:[UIAlertAction
         actionWithTitle:hidden
-            ? @"Mostra nella Home"
-            : @"Nascondi dalla Home"
+            ? NL(@"Mostra nella Home")
+            : NL(@"Nascondi dalla Home")
                   style:UIAlertActionStyleDefault
                 handler:^(UIAlertAction *action) {
 
@@ -552,7 +553,7 @@ didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
         NSString *service = on ? @"turn_off" : @"turn_on";
 
         [menu addAction:[UIAlertAction
-            actionWithTitle:on ? @"Spegni" : @"Accendi"
+            actionWithTitle:on ? NL(@"Spegni") : NL(@"Accendi")
                       style:UIAlertActionStyleDefault
                     handler:^(UIAlertAction *action) {
             [self callService:service
@@ -562,7 +563,7 @@ didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     }
 
     [menu addAction:[UIAlertAction
-        actionWithTitle:@"Annulla"
+        actionWithTitle:NL(@"Annulla")
                   style:UIAlertActionStyleCancel
                 handler:nil]];
 

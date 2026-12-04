@@ -1,5 +1,6 @@
 
 #import "NineAuth.h"
+#import "NineL10n.h"
 #import <Security/Security.h>
 
 static NSString *const NAService = @"org.nineha.client.auth";
@@ -14,7 +15,7 @@ static NSError *NAError(NSString *message) {
     return [NSError errorWithDomain:@"NineHA.Auth"
                                code:1
                            userInfo:@{
-        NSLocalizedDescriptionKey: message ?: @"Errore sconosciuto"
+        NSLocalizedDescriptionKey: message ?: NL(@"Errore sconosciuto")
     }];
 }
 
@@ -145,7 +146,7 @@ static NSString *NAEncode(NSString *value) {
 - (void)useManualToken:(NineAuthCompletion)completion {
     NSString *token = [self readSecret:@"manual"];
     NAComplete(completion, token,
-        token.length ? nil : NAError(@"Token manuale non presente"));
+        token.length ? nil : NAError(NL(@"Token manuale non presente")));
 }
 
 - (void)tokenRequest:(NSDictionary *)fields
@@ -155,7 +156,7 @@ static NSString *NAEncode(NSString *value) {
     if (!base) {
         NAComplete(^(NSString *unused, NSError *error) {
             completion(nil, error);
-        }, nil, NAError(@"Serve un indirizzo HTTPS valido"));
+        }, nil, NAError(NL(@"Serve un indirizzo HTTPS valido")));
         return;
     }
 
@@ -199,7 +200,7 @@ forHTTPHeaderField:@"Content-Type"];
             NSString *description = json[@"error_description"];
             if (![description isKindOfClass:[NSString class]]) {
                 description = [NSString stringWithFormat:
-                               @"Errore HTTP %ld", (long)status];
+                               NL(@"Errore HTTP %ld"), (long)status];
             }
             failure = NAError(description);
         }
@@ -287,7 +288,7 @@ forHTTPHeaderField:@"Content-Type"];
 
     if (!valid) {
         NAComplete(completion, nil,
-                   NAError(@"Callback OAuth non valido o scaduto"));
+                   NAError(NL(@"Callback OAuth non valido o scaduto")));
         return;
     }
 
@@ -296,7 +297,7 @@ forHTTPHeaderField:@"Content-Type"];
 
     if (authError.length || !code.length) {
         NAComplete(completion, nil,
-                   NAError(@"Autorizzazione annullata o non riuscita"));
+                   NAError(NL(@"Autorizzazione annullata o non riuscita")));
         return;
     }
 
@@ -316,7 +317,7 @@ forHTTPHeaderField:@"Content-Type"];
         if (![refresh isKindOfClass:[NSString class]] ||
             ![access isKindOfClass:[NSString class]] ||
             ![self storeSecret:refresh kind:@"oauth"]) {
-            completion(nil, NAError(@"Impossibile salvare OAuth"));
+            completion(nil, NAError(NL(@"Impossibile salvare OAuth")));
             return;
         }
 
@@ -338,7 +339,7 @@ forHTTPHeaderField:@"Content-Type"];
     NSString *refresh = [self readSecret:@"oauth"];
     if (!refresh.length || !self.clientID.length) {
         NAComplete(completion, nil,
-                   NAError(@"Sessione OAuth non disponibile"));
+                   NAError(NL(@"Sessione OAuth non disponibile")));
         return;
     }
 
@@ -350,7 +351,7 @@ forHTTPHeaderField:@"Content-Type"];
         NSString *access = result[@"access_token"];
 
         if (error || ![access isKindOfClass:[NSString class]]) {
-            completion(nil, error ?: NAError(@"Refresh OAuth fallito"));
+            completion(nil, error ?: NAError(NL(@"Refresh OAuth fallito")));
             return;
         }
 
@@ -396,7 +397,7 @@ forHTTPHeaderField:@"Content-Type"];
 
     if (!url) {
         dispatch_async(dispatch_get_main_queue(), ^{
-            completion(nil, NAError(@"Indirizzo del server non valido"));
+            completion(nil, NAError(NL(@"Indirizzo del server non valido")));
         });
         return;
     }
@@ -425,11 +426,11 @@ forHTTPHeaderField:@"Content-Type"];
         NSError *failure = error;
         if (!failure && (status < 200 || status >= 300)) {
             failure = NAError(status == 404 || status == 405
-                ? @"Login con password non disponibile su questo server"
-                : [NSString stringWithFormat:@"Errore HTTP %ld", (long)status]);
+                ? NL(@"Login con password non disponibile su questo server")
+                : [NSString stringWithFormat:NL(@"Errore HTTP %ld"), (long)status]);
         }
         if (!failure && ![json isKindOfClass:[NSDictionary class]]) {
-            failure = NAError(@"Risposta di login non valida");
+            failure = NAError(NL(@"Risposta di login non valida"));
         }
 
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -442,12 +443,12 @@ forHTTPHeaderField:@"Content-Type"];
 static NSString *NAFlowErrorText(NSDictionary *errors) {
     id base = [errors isKindOfClass:[NSDictionary class]] ? errors[@"base"] : nil;
     if ([base isEqualToString:@"invalid_auth"])
-        return @"Nome utente o password non validi";
+        return NL(@"Nome utente o password non validi");
     if ([base isEqualToString:@"invalid_code"])
-        return @"Codice di verifica non valido";
+        return NL(@"Codice di verifica non valido");
     if ([base isKindOfClass:[NSString class]])
-        return [@"Accesso non riuscito: " stringByAppendingString:base];
-    return @"Accesso non riuscito";
+        return [NL(@"Accesso non riuscito: ") stringByAppendingString:base];
+    return NL(@"Accesso non riuscito");
 }
 
 - (void)loginWithUsername:(NSString *)username
@@ -456,7 +457,7 @@ static NSString *NAFlowErrorText(NSDictionary *errors) {
                completion:(NineAuthCompletion)completion {
 
     if (!username.length || !password.length) {
-        NAComplete(completion, nil, NAError(@"Inserisci nome utente e password"));
+        NAComplete(completion, nil, NAError(NL(@"Inserisci nome utente e password")));
         return;
     }
 
@@ -470,7 +471,7 @@ static NSString *NAFlowErrorText(NSDictionary *errors) {
 
         if (error || ![flowID isKindOfClass:[NSString class]] ||
             !flowID.length) {
-            completion(nil, error ?: NAError(@"Login flow non avviato"));
+            completion(nil, error ?: NAError(NL(@"Login flow non avviato")));
             return;
         }
 
@@ -506,7 +507,7 @@ static NSString *NAFlowErrorText(NSDictionary *errors) {
         if ([type isEqualToString:@"create_entry"]) {
             NSString *code = json[@"result"];
             if (![code isKindOfClass:[NSString class]] || !code.length) {
-                completion(nil, NAError(@"Codice di autorizzazione mancante"));
+                completion(nil, NAError(NL(@"Codice di autorizzazione mancante")));
                 return;
             }
             [self exchangePasswordCode:code completion:completion];
@@ -516,13 +517,13 @@ static NSString *NAFlowErrorText(NSDictionary *errors) {
         if ([type isEqualToString:@"abort"]) {
             NSString *reason = json[@"reason"];
             completion(nil, NAError([reason isKindOfClass:[NSString class]]
-                ? [@"Accesso interrotto: " stringByAppendingString:reason]
-                : @"Accesso interrotto"));
+                ? [NL(@"Accesso interrotto: ") stringByAppendingString:reason]
+                : NL(@"Accesso interrotto")));
             return;
         }
 
         if (![type isEqualToString:@"form"]) {
-            completion(nil, NAError(@"Risposta di login inattesa"));
+            completion(nil, NAError(NL(@"Risposta di login inattesa")));
             return;
         }
 
@@ -536,7 +537,7 @@ static NSString *NAFlowErrorText(NSDictionary *errors) {
         if ([step isEqualToString:@"mfa"] && mfaHandler) {
             mfaHandler(^(NSString *code) {
                 if (!code.length) {
-                    completion(nil, NAError(@"Accesso annullato"));
+                    completion(nil, NAError(NL(@"Accesso annullato")));
                     return;
                 }
                 [self continueFlow:flowID
@@ -548,7 +549,7 @@ static NSString *NAFlowErrorText(NSDictionary *errors) {
             return;
         }
 
-        completion(nil, NAError(@"Passo di login non supportato"));
+        completion(nil, NAError(NL(@"Passo di login non supportato")));
     }];
 }
 
@@ -564,12 +565,12 @@ static NSString *NAFlowErrorText(NSDictionary *errors) {
 
         if (error || ![access isKindOfClass:[NSString class]] ||
             ![refresh isKindOfClass:[NSString class]]) {
-            completion(nil, error ?: NAError(@"Token non ricevuto"));
+            completion(nil, error ?: NAError(NL(@"Token non ricevuto")));
             return;
         }
 
         if (![self storeSecret:refresh kind:@"password"]) {
-            completion(nil, NAError(@"Impossibile salvare la sessione"));
+            completion(nil, NAError(NL(@"Impossibile salvare la sessione")));
             return;
         }
 
@@ -591,7 +592,7 @@ static NSString *NAFlowErrorText(NSDictionary *errors) {
     NSString *refresh = [self readSecret:@"password"];
     if (!refresh.length) {
         NAComplete(completion, nil,
-                   NAError(@"Sessione scaduta: accedi di nuovo"));
+                   NAError(NL(@"Sessione scaduta: accedi di nuovo")));
         return;
     }
 
@@ -603,7 +604,7 @@ static NSString *NAFlowErrorText(NSDictionary *errors) {
         NSString *access = result[@"access_token"];
 
         if (error || ![access isKindOfClass:[NSString class]]) {
-            completion(nil, error ?: NAError(@"Rinnovo della sessione non riuscito"));
+            completion(nil, error ?: NAError(NL(@"Rinnovo della sessione non riuscito")));
             return;
         }
 

@@ -1,4 +1,5 @@
 #import "NineLiveSocket.h"
+#import "NineL10n.h"
 #import "SRWebSocket.h"
 
 @interface NineLiveSocket () <SRWebSocketDelegate>
@@ -115,7 +116,7 @@
     NSURL *url = [self socketURL];
 
     if (!url || !self.token.length) {
-        [self failWithReason:@"URL/token non valido"];
+        [self failWithReason:NL(@"URL/token non valido")];
         return;
     }
 
@@ -156,13 +157,13 @@
     if (string) {
         [self.socket send:string];
     } else {
-        [self failWithReason:@"JSON non valido"];
+        [self failWithReason:NL(@"JSON non valido")];
     }
 }
 
 - (void)handshakeTimeout {
     [self failWithReason:
-        @"Timeout autenticazione/sottoscrizione"];
+        NL(@"Timeout autenticazione/sottoscrizione")];
 }
 
 #pragma mark - Heartbeat
@@ -171,7 +172,7 @@
     if (!self.subscribed || self.stopped) return;
 
     if (self.waitingForPong) {
-        [self failWithReason:@"Heartbeat senza risposta"];
+        [self failWithReason:NL(@"Heartbeat senza risposta")];
         return;
     }
 
@@ -240,7 +241,7 @@ didReceiveMessage:(id)message {
     }
 
     else if ([type isEqualToString:@"auth_invalid"]) {
-        [self failWithReason:@"Autenticazione rifiutata"];
+        [self failWithReason:NL(@"Autenticazione rifiutata")];
     }
 
     else if ([type isEqualToString:@"result"] &&
@@ -248,7 +249,7 @@ didReceiveMessage:(id)message {
 
         if (![reply[@"success"] boolValue]) {
             [self failWithReason:
-                @"subscribe_events rifiutato"];
+                NL(@"subscribe_events rifiutato")];
             return;
         }
 
@@ -325,7 +326,7 @@ didReceiveMessage:(id)message {
     }
 
     if (socket == self.socket) {
-        [self failWithReason:@"Socket disconnesso"];
+        [self failWithReason:NL(@"Socket disconnesso")];
     }
 }
 
@@ -344,7 +345,7 @@ didReceiveMessage:(id)message {
     }
 
     if (socket == self.socket) {
-        [self failWithReason:@"Connessione chiusa"];
+        [self failWithReason:NL(@"Connessione chiusa")];
     }
 }
 

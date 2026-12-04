@@ -1,4 +1,5 @@
 #import "NineLovelaceImport.h"
+#import "NineL10n.h"
 #import "NineWSRequest.h"
 
 @interface NineLovelaceConverter : NSObject
@@ -213,7 +214,7 @@ static BOOL NLIsEntityID(NSString *value) {
         }
 
         NSMutableArray *dashboards = [NSMutableArray arrayWithObject:
-            @{@"title": @"Panoramica (predefinita)", @"url_path": [NSNull null]}];
+            @{@"title": NL(@"Panoramica (predefinita)"), @"url_path": [NSNull null]}];
 
         id list = results.firstObject;
         if ([list isKindOfClass:[NSArray class]]) {
@@ -245,8 +246,8 @@ static BOOL NLIsEntityID(NSString *value) {
         if (error || ![config isKindOfClass:[NSDictionary class]]) {
             completion(nil, error ?: [NSError errorWithDomain:@"NineHA.Lovelace"
                 code:1 userInfo:@{NSLocalizedDescriptionKey:
-                    @"Configurazione non disponibile (dashboard automatica "
-                     "o in modalità YAML non accessibile)"}]);
+                    NL(@"Configurazione non disponibile (dashboard automatica "
+                     "o in modalità YAML non accessibile)")}]);
             return;
         }
         completion(config, nil);
@@ -280,7 +281,7 @@ static BOOL NLIsEntityID(NSString *value) {
 
 + (NSString *)titleForView:(NSDictionary *)view index:(NSUInteger)index {
     return NLString(view[@"title"]) ?: NLString(view[@"path"])
-        ?: [NSString stringWithFormat:@"Vista %lu", (unsigned long)index + 1];
+        ?: [NSString stringWithFormat:NL(@"Vista %lu"), (unsigned long)index + 1];
 }
 
 @end

@@ -58,6 +58,8 @@ indirizzo riservato alla documentazione: nessun dato reale.
 - aggiornamenti live tramite WebSocket, con fallback REST;
 - adattatore nativo opzionale per uno switch NAS/VM con stato a più livelli
   (spento, avvio, online, arresto) ricavato da due sensori;
+- interfaccia in italiano, inglese, francese, tedesco e spagnolo, con
+  scelta della lingua nelle impostazioni;
 - rotazione automatica portrait/landscape, con tutti gli orientamenti su iPad.
 
 Dalla versione 0.8 il Lovelace Rebuilder e la Lovelace in WebView sono stati
@@ -114,6 +116,21 @@ ideviceinstaller install NineHA-0.9.0-armv7.ipa
 Per aggiornare un'installazione già presente si può usare invece
 `ideviceinstaller upgrade`. Il nome dell'IPA generata localmente può variare in
 base alla versione di Theos.
+
+## Lingue
+
+L'app segue la lingua di iOS oppure quella scelta in Impostazioni > Lingua.
+Le lingue non supportate usano l'inglese. Nel codice i testi sono scritti in
+italiano dentro `NL(@"...")`; le traduzioni stanno in
+`Tools/l10n/translations.py` e i file `Resources/<lingua>.lproj` si
+rigenerano con:
+
+```bash
+python3 Tools/l10n/build.py
+```
+
+Lo script segnala testi senza traduzione e segnaposto (`%@`, `%ld`, ...)
+diversi tra le lingue.
 
 ## Dashboard personalizzate
 

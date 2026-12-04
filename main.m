@@ -1,4 +1,5 @@
 #import <UIKit/UIKit.h>
+#import "Sources/NineL10n.h"
 #import "Sources/NineAuth.h"
 #import "Sources/NineHomeDashboard.h"
 #import "Sources/NineIcons.h"
@@ -132,7 +133,7 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
 
-    self.title = @"NineHA";
+    self.title = NL(@"NineHA");
     self.view.backgroundColor = NTBackground();
     self.auth = [[NineAuth alloc] init];
 
@@ -167,7 +168,7 @@
     UILabel *heading = [[UILabel alloc]
         initWithFrame:CGRectMake(0, 132, width, 36)];
     heading.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-    heading.text = @"NineHA";
+    heading.text = NL(@"NineHA");
     heading.textAlignment = NSTextAlignmentCenter;
     heading.font = NTMediumFont(30);
     heading.textColor = NTText();
@@ -180,7 +181,7 @@
         initWithFrame:CGRectMake(0, 168, width, 22)];
     subtitle.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     subtitle.text = [NSString stringWithFormat:
-        @"Client Home Assistant per iOS 9 · %@", version ?: @""];
+        NL(@"Client Home Assistant per iOS 9 · %@"), version ?: @""];
     subtitle.textAlignment = NSTextAlignmentCenter;
     subtitle.font = NTFont(14);
     subtitle.textColor = NTSecondaryText();
@@ -197,7 +198,7 @@
 
     self.serverField =
         [self addField:@"http://homeassistant.local:8123"
-                 label:@"INDIRIZZO DEL SERVER"
+                 label:NL(@"INDIRIZZO DEL SERVER")
                      y:20 parent:self.card];
 
     self.serverField.text =
@@ -209,14 +210,14 @@
         [defaults stringForKey:@"NineHA.ClientID"];
 
     self.userField =
-        [self addField:@"Nome utente"
-                 label:@"NOME UTENTE"
+        [self addField:NL(@"Nome utente")
+                 label:NL(@"NOME UTENTE")
                      y:94 parent:self.card];
     self.userField.keyboardType = UIKeyboardTypeDefault;
     self.userField.text = [defaults stringForKey:@"NineHA.Username"];
 
     self.passwordField =
-        [self addField:@"Password"
+        [self addField:NL(@"Password")
                  label:@"PASSWORD"
                      y:168 parent:self.card];
     self.passwordField.keyboardType = UIKeyboardTypeDefault;
@@ -229,14 +230,14 @@
     CGFloat inner = width - 40;
 
     self.loginButton =
-        [self addButton:@"Accedi" icon:@"login"
+        [self addButton:NL(@"Accedi") icon:@"login"
                   style:0 frame:CGRectMake(20, 254, inner, 48)
                  parent:self.card action:@selector(loginWithPassword)];
 
     CGFloat half = (inner - 10) / 2;
 
     UIButton *token =
-        [self addButton:@"Token" icon:@"key-variant"
+        [self addButton:NL(@"Token") icon:@"key-variant"
                   style:1 frame:CGRectMake(20, 312, half, 44)
                  parent:self.card action:@selector(saveManual)];
     token.autoresizingMask = UIViewAutoresizingFlexibleWidth |
@@ -250,14 +251,14 @@
                              UIViewAutoresizingFlexibleLeftMargin;
 
     UIButton *open =
-        [self addButton:@"Apri la dashboard" icon:nil
+        [self addButton:NL(@"Apri la dashboard") icon:nil
                   style:2 frame:CGRectMake(20, 366, half, 40)
                  parent:self.card action:@selector(openDashboard)];
     open.autoresizingMask = UIViewAutoresizingFlexibleWidth |
                             UIViewAutoresizingFlexibleRightMargin;
 
     UIButton *check =
-        [self addButton:@"Verifica connessione" icon:nil
+        [self addButton:NL(@"Verifica connessione") icon:nil
                   style:2 frame:CGRectMake(30 + half, 366, half, 40)
                  parent:self.card action:@selector(readStates)];
     check.autoresizingMask = UIViewAutoresizingFlexibleWidth |
@@ -274,9 +275,9 @@
     self.output.scrollEnabled = NO;
 
     self.output.text =
-        @"Accedi con il tuo utente Home Assistant, oppure usa un "
+        NL(@"Accedi con il tuo utente Home Assistant, oppure usa un "
          "token di accesso a lunga durata (Profilo > Sicurezza). "
-         "La password non viene salvata sul dispositivo.";
+         "La password non viene salvata sul dispositivo.");
 
     [self.column addSubview:self.output];
 
@@ -329,7 +330,7 @@
     if (!NineHAAllowedServerURL(components)) {
 
         [self showStatus:
-            @"Usa HTTPS oppure HTTP con IP privato, senza percorso."];
+            NL(@"Usa HTTPS oppure HTTP con IP privato, senza percorso.")];
         return NO;
     }
 
@@ -371,7 +372,7 @@
     NSString *password = self.passwordField.text ?: @"";
 
     if (!username.length || !password.length) {
-        [self showStatus:@"Inserisci nome utente e password."];
+        [self showStatus:NL(@"Inserisci nome utente e password.")];
         return;
     }
 
@@ -380,7 +381,7 @@
 
     self.loginButton.enabled = NO;
     self.loginButton.alpha = .5f;
-    [self showStatus:@"Accesso in corso..."];
+    [self showStatus:NL(@"Accesso in corso...")];
 
     __weak typeof(self) weakSelf = self;
 
@@ -398,13 +399,13 @@
 
         if (error || !token.length) {
             [owner showStatus:error.localizedDescription
-                ?: @"Accesso non riuscito."];
+                ?: NL(@"Accesso non riuscito.")];
             return;
         }
 
         [owner selectAuthMode:@"password"];
         [owner rememberCurrentServer];
-        [owner showStatus:@"Accesso eseguito."];
+        [owner showStatus:NL(@"Accesso eseguito.")];
         [owner.navigationController
             pushViewController:[owner ninehaConfiguredDashboard]
                       animated:YES];
@@ -413,22 +414,22 @@
 
 - (void)askMFACode:(NineAuthMFAResponder)respond {
     UIAlertController *alert = [UIAlertController
-        alertControllerWithTitle:@"Verifica in due passaggi"
-                         message:@"Inserisci il codice dell'app di autenticazione."
+        alertControllerWithTitle:NL(@"Verifica in due passaggi")
+                         message:NL(@"Inserisci il codice dell'app di autenticazione.")
                   preferredStyle:UIAlertControllerStyleAlert];
 
     [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
-        field.placeholder = @"Codice";
+        field.placeholder = NL(@"Codice");
         field.keyboardType = UIKeyboardTypeNumberPad;
     }];
 
-    [alert addAction:[UIAlertAction actionWithTitle:@"Annulla"
+    [alert addAction:[UIAlertAction actionWithTitle:NL(@"Annulla")
                                               style:UIAlertActionStyleCancel
                                             handler:^(UIAlertAction *a) {
         respond(nil);
     }]];
 
-    [alert addAction:[UIAlertAction actionWithTitle:@"Verifica"
+    [alert addAction:[UIAlertAction actionWithTitle:NL(@"Verifica")
                                               style:UIAlertActionStyleDefault
                                             handler:^(UIAlertAction *a) {
         respond(alert.textFields.firstObject.text ?: @"");
@@ -439,8 +440,8 @@
 
 - (void)askOAuthClient {
     UIAlertController *alert = [UIAlertController
-        alertControllerWithTitle:@"Accesso OAuth"
-                         message:@"Client ID HTTPS registrato per NineHA."
+        alertControllerWithTitle:NL(@"Accesso OAuth")
+                         message:NL(@"Client ID HTTPS registrato per NineHA.")
                   preferredStyle:UIAlertControllerStyleAlert];
 
     [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
@@ -451,11 +452,11 @@
         field.autocorrectionType = UITextAutocorrectionTypeNo;
     }];
 
-    [alert addAction:[UIAlertAction actionWithTitle:@"Annulla"
+    [alert addAction:[UIAlertAction actionWithTitle:NL(@"Annulla")
                                               style:UIAlertActionStyleCancel
                                             handler:nil]];
 
-    [alert addAction:[UIAlertAction actionWithTitle:@"Continua"
+    [alert addAction:[UIAlertAction actionWithTitle:NL(@"Continua")
                                               style:UIAlertActionStyleDefault
                                             handler:^(UIAlertAction *a) {
         self.clientField.text = alert.textFields.firstObject.text;
@@ -469,31 +470,31 @@
     if (![self prepareConnection]) return;
 
     UIAlertController *alert = [UIAlertController
-        alertControllerWithTitle:@"Token Home Assistant"
-                         message:@"Inserisci il Long-Lived Access Token"
+        alertControllerWithTitle:NL(@"Token Home Assistant")
+                         message:NL(@"Inserisci il Long-Lived Access Token")
                   preferredStyle:UIAlertControllerStyleAlert];
 
     [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
-        field.placeholder = @"Token";
+        field.placeholder = NL(@"Token");
         field.secureTextEntry = YES;
         field.autocorrectionType = UITextAutocorrectionTypeNo;
         field.autocapitalizationType = UITextAutocapitalizationTypeNone;
     }];
 
     [alert addAction:[UIAlertAction
-        actionWithTitle:@"Annulla"
+        actionWithTitle:NL(@"Annulla")
                   style:UIAlertActionStyleCancel
                 handler:nil]];
 
     [alert addAction:[UIAlertAction
-        actionWithTitle:@"Salva"
+        actionWithTitle:NL(@"Salva")
                   style:UIAlertActionStyleDefault
                 handler:^(UIAlertAction *action) {
 
         NSString *token = alert.textFields.firstObject.text;
 
         if (![self.auth saveManualToken:token]) {
-            [self showStatus:[NSString stringWithFormat:@"Errore Keychain: %ld", (long)self.auth.lastKeychainStatus]];
+            [self showStatus:[NSString stringWithFormat:NL(@"Errore Keychain: %ld"), (long)self.auth.lastKeychainStatus]];
             return;
         }
 
@@ -510,7 +511,7 @@
 
     if (![self.auth hasManualToken]) {
         [self showStatus:
-            @"Nessun token salvato per questo server."];
+            NL(@"Nessun token salvato per questo server.")];
         return;
     }
 
@@ -526,11 +527,11 @@
 
     if (!url) {
         [self showStatus:
-            @"Per OAuth devi configurare un Client ID HTTPS valido."];
+            NL(@"Per OAuth devi configurare un Client ID HTTPS valido.")];
         return;
     }
 
-    [self showStatus:@"Apertura autorizzazione Home Assistant..."];
+    [self showStatus:NL(@"Apertura autorizzazione Home Assistant...")];
     [[UIApplication sharedApplication] openURL:url];
 }
 
@@ -542,9 +543,9 @@
 
         if (error || !token.length) {
             [self showStatus:[NSString stringWithFormat:
-                @"OAuth non riuscito: %@\n"
-                 "Puoi utilizzare il token manuale.",
-                error.localizedDescription ?: @"Errore sconosciuto"]];
+                NL(@"OAuth non riuscito: %@\n"
+                 "Puoi utilizzare il token manuale."),
+                error.localizedDescription ?: NL(@"Errore sconosciuto")]];
             return;
         }
 
@@ -689,8 +690,8 @@
     [self selectAuthMode:@"manual"];
 
     [self showStatus:
-        @"Nuovo server: inserisci l'indirizzo e salva un token. "
-         "Gli altri server resteranno memorizzati."];
+        NL(@"Nuovo server: inserisci l'indirizzo e salva un token. "
+         "Gli altri server resteranno memorizzati.")];
 }
 
 
@@ -730,7 +731,7 @@
 
     if (!hasCredentials) {
         [self showStatus:
-            @"Salva prima un token oppure accedi con OAuth."];
+            NL(@"Salva prima un token oppure accedi con OAuth.")];
         return;
     }
 
@@ -744,14 +745,14 @@
 - (void)readStates {
     if (![self prepareConnection]) return;
 
-    [self showStatus:@"Connessione a Home Assistant..."];
+    [self showStatus:NL(@"Connessione a Home Assistant...")];
 
     NineAuthCompletion completion =
         ^(NSString *token, NSError *error) {
 
         if (error || !token.length) {
             [self showStatus:error.localizedDescription
-                ?: @"Token non disponibile."];
+                ?: NL(@"Token non disponibile.")];
             return;
         }
 
@@ -779,7 +780,7 @@
 
             if (networkError) {
                 [self showStatus:[NSString stringWithFormat:
-                    @"Errore connessione:\n%@",
+                    NL(@"Errore connessione:\n%@"),
                     networkError.localizedDescription]];
                 return;
             }
@@ -789,7 +790,7 @@
 
             if (status != 200) {
                 [self showStatus:[NSString stringWithFormat:
-                    @"Home Assistant: HTTP %ld",
+                    NL(@"Home Assistant: HTTP %ld"),
                     (long)status]];
                 return;
             }
@@ -803,18 +804,18 @@
                 : nil;
 
             if (![json isKindOfClass:[NSArray class]]) {
-                [self showStatus:@"Risposta API non valida."];
+                [self showStatus:NL(@"Risposta API non valida.")];
                 return;
             }
 
             NSArray *states = (NSArray *)json;
 
             [self showStatus:[NSString stringWithFormat:
-                @"Connessione riuscita (%@).\n"
-                 "%lu entità disponibili. Tocca \"Apri la dashboard\".",
+                NL(@"Connessione riuscita (%@).\n"
+                 "%lu entità disponibili. Tocca \"Apri la dashboard\"."),
                 [self.mode isEqualToString:@"oauth"] ? @"OAuth"
                     : ([self.mode isEqualToString:@"password"]
-                        ? @"utente e password" : @"token"),
+                        ? NL(@"utente e password") : NL(@"token")),
                 (unsigned long)states.count]];
 
         }] resume];
@@ -876,27 +877,9 @@
 }
 
 
-- (BOOL)application:(UIApplication *)application
-didFinishLaunchingWithOptions:(NSDictionary *)options {
-
-    self.window = [[UIWindow alloc]
-        initWithFrame:[UIScreen mainScreen].bounds];
-    self.window.backgroundColor = NTBackground();
-    self.window.tintColor = NTPrimary();
-
-    NTApplyAppearance();
-
+// Schermata iniziale ed eventuale dashboard, all'avvio e al cambio lingua.
+- (NSArray *)initialControllers {
     self.home = [[NineSetupController alloc] init];
-
-    [[NSNotificationCenter defaultCenter]
-        addObserver:self
-           selector:@selector(handleServerAction:)
-               name:@"NineHA.ServerAction"
-             object:nil];
-
-    UINavigationController *navigation =
-        [[UINavigationController alloc]
-         initWithRootViewController:self.home];
 
     // Carichiamo i campi e le preferenze della schermata iniziale.
     (void)self.home.view;
@@ -912,10 +895,45 @@ didFinishLaunchingWithOptions:(NSDictionary *)options {
         [self.home initialDashboardIfAvailable];
 #endif
 
-    if (initial) {
-        [navigation setViewControllers:
-            @[self.home, initial] animated:NO];
-    }
+    return initial ? @[self.home, initial] : @[self.home];
+}
+
+- (void)languageChanged {
+    // Tutti i testi sono assegnati alla creazione delle viste:
+    // ricostruiamo lo stack per applicare subito la nuova lingua.
+    dispatch_async(dispatch_get_main_queue(), ^{
+        UINavigationController *navigation =
+            (UINavigationController *)self.window.rootViewController;
+        if (![navigation isKindOfClass:[UINavigationController class]]) return;
+        [navigation setViewControllers:[self initialControllers] animated:NO];
+    });
+}
+
+- (BOOL)application:(UIApplication *)application
+didFinishLaunchingWithOptions:(NSDictionary *)options {
+
+    self.window = [[UIWindow alloc]
+        initWithFrame:[UIScreen mainScreen].bounds];
+    self.window.backgroundColor = NTBackground();
+    self.window.tintColor = NTPrimary();
+
+    NTApplyAppearance();
+
+    [[NSNotificationCenter defaultCenter]
+        addObserver:self
+           selector:@selector(handleServerAction:)
+               name:@"NineHA.ServerAction"
+             object:nil];
+
+    [[NSNotificationCenter defaultCenter]
+        addObserver:self
+           selector:@selector(languageChanged)
+               name:NineLanguageChangedNotification
+             object:nil];
+
+    UINavigationController *navigation =
+        [[UINavigationController alloc] init];
+    navigation.viewControllers = [self initialControllers];
 
     self.window.rootViewController = navigation;
     [self.window makeKeyAndVisible];

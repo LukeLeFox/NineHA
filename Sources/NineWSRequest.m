@@ -1,4 +1,5 @@
 #import "NineWSRequest.h"
+#import "NineL10n.h"
 #import "NineAuth.h"
 #import "SRWebSocket.h"
 
@@ -41,7 +42,7 @@ static NSMutableSet *NineWSActive(void) {
 
     // Stessa politica degli indirizzi usata per le chiamate REST.
     if (!NineHAAllowedServerURL(components) || !self.token.length) {
-        [self failWith:@"Indirizzo del server non valido"];
+        [self failWith:NL(@"Indirizzo del server non valido")];
         return;
     }
 
@@ -84,7 +85,7 @@ static NSMutableSet *NineWSActive(void) {
     if ([type isEqualToString:@"auth_required"]) {
         [self send:@{@"type": @"auth", @"access_token": self.token ?: @""}];
     } else if ([type isEqualToString:@"auth_invalid"]) {
-        [self failWith:@"Autenticazione rifiutata"];
+        [self failWith:NL(@"Autenticazione rifiutata")];
     } else if ([type isEqualToString:@"auth_ok"]) {
         self.token = nil;
         for (NSUInteger i = 0; i < self.commands.count; i++) {
@@ -111,18 +112,18 @@ static NSMutableSet *NineWSActive(void) {
 }
 
 - (void)webSocket:(SRWebSocket *)socket didFailWithError:(NSError *)error {
-    if (socket == self.socket) [self failWith:@"Connessione WebSocket non riuscita"];
+    if (socket == self.socket) [self failWith:NL(@"Connessione WebSocket non riuscita")];
 }
 
 - (void)webSocket:(SRWebSocket *)socket
  didCloseWithCode:(NSInteger)code
            reason:(NSString *)reason
          wasClean:(BOOL)wasClean {
-    if (socket == self.socket) [self failWith:@"Connessione chiusa"];
+    if (socket == self.socket) [self failWith:NL(@"Connessione chiusa")];
 }
 
 - (void)timedOut {
-    [self failWith:@"Tempo scaduto"];
+    [self failWith:NL(@"Tempo scaduto")];
 }
 
 - (void)failWith:(NSString *)message {

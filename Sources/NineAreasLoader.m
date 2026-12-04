@@ -1,4 +1,5 @@
 #import "NineAreasLoader.h"
+#import "NineL10n.h"
 #import "SRWebSocket.h"
 
 @interface NineAreasLoader () <SRWebSocketDelegate>
@@ -91,7 +92,7 @@
         code:1
         userInfo:@{
             NSLocalizedDescriptionKey:
-                message ?: @"Errore WebSocket"
+                message ?: NL(@"Errore WebSocket")
         }];
 
     [self finishWithMap:nil names:nil error:error];
@@ -114,7 +115,7 @@
 }
 
 - (void)timedOut {
-    [self fail:@"timeout WebSocket"];
+    [self fail:NL(@"timeout WebSocket")];
 }
 
 - (void)start {
@@ -127,7 +128,7 @@
 
     if (![scheme isEqualToString:@"http"] &&
         ![scheme isEqualToString:@"https"]) {
-        [self fail:@"URL server non valido"];
+        [self fail:NL(@"URL server non valido")];
         return;
     }
 
@@ -135,7 +136,7 @@
     // HTTP soltanto per indirizzi IPv4 privati.
     if ([scheme isEqualToString:@"http"] &&
         ![self isPrivateIPv4:components.host ?: @""]) {
-        [self fail:@"WS non consentito fuori dalla LAN privata"];
+        [self fail:NL(@"WS non consentito fuori dalla LAN privata")];
         return;
     }
 
@@ -157,7 +158,7 @@
     NSURL *url = components.URL;
 
     if (!url) {
-        [self fail:@"URL WebSocket non valido"];
+        [self fail:NL(@"URL WebSocket non valido")];
         return;
     }
 
@@ -190,7 +191,7 @@
                      error:&error];
 
     if (!data) {
-        [self fail:@"serializzazione JSON fallita"];
+        [self fail:NL(@"serializzazione JSON fallita")];
         return;
     }
 
@@ -199,7 +200,7 @@
            encoding:NSUTF8StringEncoding];
 
     if (!message) {
-        [self fail:@"codifica JSON fallita"];
+        [self fail:NL(@"codifica JSON fallita")];
         return;
     }
 
@@ -226,7 +227,7 @@ didReceiveMessage:(id)message {
                      error:nil];
 
     if (![json isKindOfClass:[NSDictionary class]]) {
-        [self fail:@"risposta JSON non valida"];
+        [self fail:NL(@"risposta JSON non valida")];
         return;
     }
 
@@ -241,7 +242,7 @@ didReceiveMessage:(id)message {
     }
 
     if ([type isEqualToString:@"auth_invalid"]) {
-        [self fail:@"autenticazione rifiutata"];
+        [self fail:NL(@"autenticazione rifiutata")];
         return;
     }
 
@@ -275,14 +276,14 @@ didReceiveMessage:(id)message {
 
     if (![json[@"success"] boolValue]) {
         [self fail:[NSString stringWithFormat:
-            @"registro %ld non accessibile", (long)identifier]];
+            NL(@"registro %ld non accessibile"), (long)identifier]];
         return;
     }
 
     id result = json[@"result"];
 
     if (!result || result == [NSNull null]) {
-        [self fail:@"registro vuoto o non valido"];
+        [self fail:NL(@"registro vuoto o non valido")];
         return;
     }
 
@@ -301,14 +302,14 @@ didReceiveMessage:(id)message {
     if (![areas isKindOfClass:[NSArray class]] ||
         ![entityResult isKindOfClass:[NSDictionary class]] ||
         ![devices isKindOfClass:[NSArray class]]) {
-        [self fail:@"formato registri inatteso"];
+        [self fail:NL(@"formato registri inatteso")];
         return;
     }
 
     NSArray *entities = entityResult[@"entities"];
 
     if (![entities isKindOfClass:[NSArray class]]) {
-        [self fail:@"registro entità non valido"];
+        [self fail:NL(@"registro entità non valido")];
         return;
     }
 
@@ -449,7 +450,7 @@ didReceiveMessage:(id)message {
     if (socket != self.socket) return;
 
     [self fail:[NSString stringWithFormat:
-        @"connessione WS (%ld)", (long)error.code]];
+        NL(@"connessione WS (%ld)"), (long)error.code]];
 }
 
 - (void)webSocket:(SRWebSocket *)socket
@@ -459,7 +460,7 @@ didReceiveMessage:(id)message {
     if (socket != self.socket || self.finished) return;
 
     [self fail:[NSString stringWithFormat:
-        @"WS chiuso (%ld)", (long)code]];
+        NL(@"WS chiuso (%ld)"), (long)code]];
 }
 
 @end

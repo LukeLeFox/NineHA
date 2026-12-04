@@ -1,4 +1,5 @@
 #import "NineEntity.h"
+#import "NineL10n.h"
 #import "NineTheme.h"
 #import <math.h>
 
@@ -128,7 +129,7 @@ NSString *NEName(NSDictionary *entity, NSDictionary *registry) {
             stringByReplacingOccurrencesOfString:@"_"
                                       withString:@" "];
     }
-    return entityID.length ? entityID : @"Entità";
+    return entityID.length ? entityID : NL(@"Entità");
 }
 
 #pragma mark - Icone
@@ -428,11 +429,17 @@ NSString *NEFormatNumber(double value, NSInteger precision) {
 
     dispatch_once(&once, ^{
         formatter = [[NSNumberFormatter alloc] init];
-        formatter.locale = [NSLocale localeWithLocaleIdentifier:@"it_IT"];
         formatter.numberStyle = NSNumberFormatterDecimalStyle;
     });
 
     @synchronized (formatter) {
+        // La lingua dell'app può cambiare mentre l'app è aperta.
+        NSLocale *locale = NLLocale();
+        if (![formatter.locale.localeIdentifier isEqualToString:
+                locale.localeIdentifier]) {
+            formatter.locale = locale;
+        }
+
         if (precision >= 0) {
             formatter.minimumFractionDigits = precision;
             formatter.maximumFractionDigits = precision;
@@ -492,91 +499,91 @@ NSString *NERelativeTime(NSString *isoDate) {
     NSString *amount;
 
     if (seconds < 45) {
-        return future ? @"tra pochi secondi" : @"adesso";
+        return future ? NL(@"tra pochi secondi") : NL(@"adesso");
     } else if (seconds < 3600) {
         NSInteger n = MAX(1, (NSInteger)lround(seconds / 60));
-        amount = n == 1 ? @"1 minuto"
-            : [NSString stringWithFormat:@"%ld minuti", (long)n];
+        amount = n == 1 ? NL(@"1 minuto")
+            : [NSString stringWithFormat:NL(@"%ld minuti"), (long)n];
     } else if (seconds < 86400) {
         NSInteger n = MAX(1, (NSInteger)lround(seconds / 3600));
-        amount = n == 1 ? @"1 ora"
-            : [NSString stringWithFormat:@"%ld ore", (long)n];
+        amount = n == 1 ? NL(@"1 ora")
+            : [NSString stringWithFormat:NL(@"%ld ore"), (long)n];
     } else if (seconds < 86400 * 30) {
         NSInteger n = MAX(1, (NSInteger)lround(seconds / 86400));
-        amount = n == 1 ? @"1 giorno"
-            : [NSString stringWithFormat:@"%ld giorni", (long)n];
+        amount = n == 1 ? NL(@"1 giorno")
+            : [NSString stringWithFormat:NL(@"%ld giorni"), (long)n];
     } else {
         static NSDateFormatter *output;
         static dispatch_once_t once;
         dispatch_once(&once, ^{
             output = [[NSDateFormatter alloc] init];
-            output.locale = [NSLocale localeWithLocaleIdentifier:@"it_IT"];
             output.dateStyle = NSDateFormatterMediumStyle;
         });
+        output.locale = NLLocale();
         return [output stringFromDate:date];
     }
 
     return future
-        ? [@"tra " stringByAppendingString:amount]
-        : [amount stringByAppendingString:@" fa"];
+        ? [NSString stringWithFormat:NL(@"tra %@"), amount]
+        : [NSString stringWithFormat:NL(@"%@ fa"), amount];
 }
 
 NSString *NEWeatherConditionText(NSString *condition) {
     NSDictionary *names = @{
-        @"clear-night": @"Sereno",
-        @"cloudy": @"Nuvoloso",
-        @"exceptional": @"Eccezionale",
-        @"fog": @"Nebbia",
-        @"hail": @"Grandine",
-        @"lightning": @"Temporale",
-        @"lightning-rainy": @"Temporale con pioggia",
-        @"partlycloudy": @"Parzialmente nuvoloso",
-        @"pouring": @"Pioggia forte",
-        @"rainy": @"Pioggia",
-        @"snowy": @"Neve",
-        @"snowy-rainy": @"Nevischio",
-        @"sunny": @"Soleggiato",
-        @"windy": @"Ventoso",
-        @"windy-variant": @"Ventoso e nuvoloso"
+        @"clear-night": NL(@"Sereno"),
+        @"cloudy": NL(@"Nuvoloso"),
+        @"exceptional": NL(@"Eccezionale"),
+        @"fog": NL(@"Nebbia"),
+        @"hail": NL(@"Grandine"),
+        @"lightning": NL(@"Temporale"),
+        @"lightning-rainy": NL(@"Temporale con pioggia"),
+        @"partlycloudy": NL(@"Parzialmente nuvoloso"),
+        @"pouring": NL(@"Pioggia forte"),
+        @"rainy": NL(@"Pioggia"),
+        @"snowy": NL(@"Neve"),
+        @"snowy-rainy": NL(@"Nevischio"),
+        @"sunny": NL(@"Soleggiato"),
+        @"windy": NL(@"Ventoso"),
+        @"windy-variant": NL(@"Ventoso e nuvoloso")
     };
     return names[condition ?: @""] ?: (condition ?: @"");
 }
 
 static NSString *NEBinaryText(NSString *dc, BOOL on) {
     NSDictionary *names = @{
-        @"battery": @[@"Bassa", @"Normale"],
-        @"battery_charging": @[@"In carica", @"Non in carica"],
-        @"cold": @[@"Freddo", @"Normale"],
-        @"connectivity": @[@"Connesso", @"Disconnesso"],
-        @"door": @[@"Aperta", @"Chiusa"],
-        @"garage_door": @[@"Aperta", @"Chiusa"],
-        @"heat": @[@"Caldo", @"Normale"],
-        @"light": @[@"Luce rilevata", @"Nessuna luce"],
-        @"lock": @[@"Sbloccata", @"Bloccata"],
-        @"moisture": @[@"Bagnato", @"Asciutto"],
-        @"motion": @[@"Rilevato", @"Non rilevato"],
-        @"moving": @[@"In movimento", @"Fermo"],
-        @"occupancy": @[@"Rilevato", @"Non rilevato"],
-        @"opening": @[@"Aperto", @"Chiuso"],
-        @"plug": @[@"Collegato", @"Scollegato"],
-        @"power": @[@"Alimentato", @"Non alimentato"],
-        @"presence": @[@"A casa", @"Fuori casa"],
-        @"problem": @[@"Problema", @"OK"],
-        @"running": @[@"In esecuzione", @"Non in esecuzione"],
-        @"safety": @[@"Non sicuro", @"Sicuro"],
-        @"smoke": @[@"Rilevato", @"Assente"],
-        @"gas": @[@"Rilevato", @"Assente"],
-        @"carbon_monoxide": @[@"Rilevato", @"Assente"],
-        @"sound": @[@"Rilevato", @"Assente"],
-        @"tamper": @[@"Manomissione", @"OK"],
-        @"update": @[@"Aggiornamento disponibile", @"Aggiornato"],
-        @"vibration": @[@"Rilevata", @"Assente"],
-        @"window": @[@"Aperta", @"Chiusa"]
+        @"battery": @[NL(@"Bassa"), NL(@"Normale")],
+        @"battery_charging": @[NL(@"In carica"), NL(@"Non in carica")],
+        @"cold": @[NL(@"Freddo"), NL(@"Normale")],
+        @"connectivity": @[NL(@"Connesso"), NL(@"Disconnesso")],
+        @"door": @[NL(@"Aperta"), NL(@"Chiusa")],
+        @"garage_door": @[NL(@"Aperta"), NL(@"Chiusa")],
+        @"heat": @[NL(@"Caldo"), NL(@"Normale")],
+        @"light": @[NL(@"Luce rilevata"), NL(@"Nessuna luce")],
+        @"lock": @[NL(@"Sbloccata"), NL(@"Bloccata")],
+        @"moisture": @[NL(@"Bagnato"), NL(@"Asciutto")],
+        @"motion": @[NL(@"Rilevato"), NL(@"Non rilevato")],
+        @"moving": @[NL(@"In movimento"), NL(@"Fermo")],
+        @"occupancy": @[NL(@"Rilevato"), NL(@"Non rilevato")],
+        @"opening": @[NL(@"Aperto"), NL(@"Chiuso")],
+        @"plug": @[NL(@"Collegato"), NL(@"Scollegato")],
+        @"power": @[NL(@"Alimentato"), NL(@"Non alimentato")],
+        @"presence": @[NL(@"A casa"), NL(@"Fuori casa")],
+        @"problem": @[NL(@"Problema"), NL(@"OK")],
+        @"running": @[NL(@"In esecuzione"), NL(@"Non in esecuzione")],
+        @"safety": @[NL(@"Non sicuro"), NL(@"Sicuro")],
+        @"smoke": @[NL(@"Rilevato"), NL(@"Assente")],
+        @"gas": @[NL(@"Rilevato"), NL(@"Assente")],
+        @"carbon_monoxide": @[NL(@"Rilevato"), NL(@"Assente")],
+        @"sound": @[NL(@"Rilevato"), NL(@"Assente")],
+        @"tamper": @[NL(@"Manomissione"), NL(@"OK")],
+        @"update": @[NL(@"Aggiornamento disponibile"), NL(@"Aggiornato")],
+        @"vibration": @[NL(@"Rilevata"), NL(@"Assente")],
+        @"window": @[NL(@"Aperta"), NL(@"Chiusa")]
     };
 
     NSArray *pair = names[dc];
     if (pair) return pair[on ? 0 : 1];
-    return on ? @"Attivo" : @"Inattivo";
+    return on ? NL(@"Attivo") : NL(@"Inattivo");
 }
 
 NSString *NEStateText(NSDictionary *entity, NSDictionary *registry) {
@@ -586,8 +593,8 @@ NSString *NEStateText(NSDictionary *entity, NSDictionary *registry) {
     NSString *dc = NEDeviceClass(entity);
     NSDictionary *attrs = NEAttributes(entity);
 
-    if ([state isEqualToString:@"unavailable"]) return @"Non disponibile";
-    if ([state isEqualToString:@"unknown"]) return @"Sconosciuto";
+    if ([state isEqualToString:@"unavailable"]) return NL(@"Non disponibile");
+    if ([state isEqualToString:@"unknown"]) return NL(@"Sconosciuto");
 
     BOOL on = [state isEqualToString:@"on"];
 
@@ -597,7 +604,7 @@ NSString *NEStateText(NSDictionary *entity, NSDictionary *registry) {
             return [NSString stringWithFormat:@"%ld%%",
                 (long)NEBrightnessPercent(entity)];
         }
-        return on ? @"Accesa" : @"Spenta";
+        return on ? NL(@"Accesa") : NL(@"Spenta");
     }
 
     if ([domain isEqualToString:@"switch"] ||
@@ -606,8 +613,8 @@ NSString *NEStateText(NSDictionary *entity, NSDictionary *registry) {
         [domain isEqualToString:@"automation"] ||
         [domain isEqualToString:@"remote"] ||
         [domain isEqualToString:@"siren"]) {
-        if ([state isEqualToString:@"on"]) return @"Acceso";
-        if ([state isEqualToString:@"off"]) return @"Spento";
+        if ([state isEqualToString:@"on"]) return NL(@"Acceso");
+        if ([state isEqualToString:@"off"]) return NL(@"Spento");
     }
 
     if ([domain isEqualToString:@"binary_sensor"]) {
@@ -616,21 +623,21 @@ NSString *NEStateText(NSDictionary *entity, NSDictionary *registry) {
 
     if ([domain isEqualToString:@"person"] ||
         [domain isEqualToString:@"device_tracker"]) {
-        if ([state isEqualToString:@"home"]) return @"A casa";
-        if ([state isEqualToString:@"not_home"]) return @"Fuori casa";
+        if ([state isEqualToString:@"home"]) return NL(@"A casa");
+        if ([state isEqualToString:@"not_home"]) return NL(@"Fuori casa");
         return state;
     }
 
     if ([domain isEqualToString:@"cover"]) {
         NSDictionary *names = @{
-            @"open": @"Aperta", @"closed": @"Chiusa",
-            @"opening": @"In apertura", @"closing": @"In chiusura"
+            @"open": NL(@"Aperta"), @"closed": NL(@"Chiusa"),
+            @"opening": NL(@"In apertura"), @"closing": NL(@"In chiusura")
         };
         NSNumber *position = attrs[@"current_position"];
         if ([position isKindOfClass:[NSNumber class]] &&
             [state isEqualToString:@"open"] &&
             position.integerValue < 100) {
-            return [NSString stringWithFormat:@"Aperta · %ld%%",
+            return [NSString stringWithFormat:NL(@"Aperta · %ld%%"),
                 (long)position.integerValue];
         }
         return names[state] ?: state;
@@ -638,10 +645,10 @@ NSString *NEStateText(NSDictionary *entity, NSDictionary *registry) {
 
     if ([domain isEqualToString:@"climate"]) {
         NSDictionary *names = @{
-            @"off": @"Spento", @"heat": @"Riscaldamento",
-            @"cool": @"Raffreddamento", @"auto": @"Automatico",
-            @"heat_cool": @"Caldo/Freddo", @"dry": @"Deumidificazione",
-            @"fan_only": @"Solo ventilazione"
+            @"off": NL(@"Spento"), @"heat": NL(@"Riscaldamento"),
+            @"cool": NL(@"Raffreddamento"), @"auto": NL(@"Automatico"),
+            @"heat_cool": NL(@"Caldo/Freddo"), @"dry": NL(@"Deumidificazione"),
+            @"fan_only": NL(@"Solo ventilazione")
         };
         NSString *mode = names[state] ?: state;
         NSNumber *current = attrs[@"current_temperature"];
@@ -654,9 +661,9 @@ NSString *NEStateText(NSDictionary *entity, NSDictionary *registry) {
 
     if ([domain isEqualToString:@"media_player"]) {
         NSDictionary *names = @{
-            @"off": @"Spento", @"on": @"Acceso", @"idle": @"Inattivo",
-            @"playing": @"In riproduzione", @"paused": @"In pausa",
-            @"standby": @"Standby", @"buffering": @"Caricamento"
+            @"off": NL(@"Spento"), @"on": NL(@"Acceso"), @"idle": NL(@"Inattivo"),
+            @"playing": NL(@"In riproduzione"), @"paused": NL(@"In pausa"),
+            @"standby": NL(@"Standby"), @"buffering": NL(@"Caricamento")
         };
         NSString *title = NEString(attrs[@"media_title"]);
         if ([state isEqualToString:@"playing"] && title.length) return title;
@@ -665,18 +672,18 @@ NSString *NEStateText(NSDictionary *entity, NSDictionary *registry) {
 
     if ([domain isEqualToString:@"vacuum"]) {
         NSDictionary *names = @{
-            @"cleaning": @"In pulizia", @"docked": @"In base",
-            @"returning": @"Rientro alla base", @"idle": @"Inattivo",
-            @"paused": @"In pausa", @"error": @"Errore"
+            @"cleaning": NL(@"In pulizia"), @"docked": NL(@"In base"),
+            @"returning": NL(@"Rientro alla base"), @"idle": NL(@"Inattivo"),
+            @"paused": NL(@"In pausa"), @"error": NL(@"Errore")
         };
         return names[state] ?: state;
     }
 
     if ([domain isEqualToString:@"lock"]) {
         NSDictionary *names = @{
-            @"locked": @"Bloccata", @"unlocked": @"Sbloccata",
-            @"locking": @"Blocco…", @"unlocking": @"Sblocco…",
-            @"jammed": @"Inceppata", @"open": @"Aperta"
+            @"locked": NL(@"Bloccata"), @"unlocked": NL(@"Sbloccata"),
+            @"locking": NL(@"Blocco…"), @"unlocking": NL(@"Sblocco…"),
+            @"jammed": NL(@"Inceppata"), @"open": NL(@"Aperta")
         };
         return names[state] ?: state;
     }
@@ -694,23 +701,23 @@ NSString *NEStateText(NSDictionary *entity, NSDictionary *registry) {
 
     if ([domain isEqualToString:@"sun"]) {
         return [state isEqualToString:@"above_horizon"]
-            ? @"Sopra l'orizzonte" : @"Sotto l'orizzonte";
+            ? NL(@"Sopra l'orizzonte") : NL(@"Sotto l'orizzonte");
     }
 
     if ([domain isEqualToString:@"scene"] ||
         [domain isEqualToString:@"button"] ||
         [domain isEqualToString:@"input_button"]) {
         NSString *relative = NERelativeTime(state);
-        return relative ? [@"Ultimo uso: " stringByAppendingString:relative]
-                        : @"Mai usato";
+        return relative ? [NL(@"Ultimo uso: ") stringByAppendingString:relative]
+                        : NL(@"Mai usato");
     }
 
     if ([domain isEqualToString:@"script"]) {
-        return on ? @"In esecuzione" : @"Pronto";
+        return on ? NL(@"In esecuzione") : NL(@"Pronto");
     }
 
     if ([domain isEqualToString:@"update"]) {
-        return on ? @"Aggiornamento disponibile" : @"Aggiornato";
+        return on ? NL(@"Aggiornamento disponibile") : NL(@"Aggiornato");
     }
 
     // Sensori: timestamp, numeri con unità e precisione.
@@ -747,36 +754,36 @@ NSString *NEStateText(NSDictionary *entity, NSDictionary *registry) {
 
     if (unit.length) return [NSString stringWithFormat:@"%@ %@", state, unit];
 
-    if ([state isEqualToString:@"on"]) return @"Acceso";
-    if ([state isEqualToString:@"off"]) return @"Spento";
+    if ([state isEqualToString:@"on"]) return NL(@"Acceso");
+    if ([state isEqualToString:@"off"]) return NL(@"Spento");
 
     return state;
 }
 
 NSString *NEDomainTitle(NSString *domain) {
     NSDictionary *names = @{
-        @"light": @"Luci",
-        @"switch": @"Interruttori",
-        @"input_boolean": @"Interruttori virtuali",
-        @"fan": @"Ventilatori",
-        @"cover": @"Tapparelle e tende",
-        @"climate": @"Clima",
-        @"media_player": @"Lettori multimediali",
-        @"vacuum": @"Robot aspirapolvere",
-        @"lock": @"Serrature",
-        @"sensor": @"Sensori",
-        @"binary_sensor": @"Sensori binari",
-        @"scene": @"Scene",
-        @"script": @"Script",
-        @"button": @"Pulsanti",
-        @"humidifier": @"Umidificatori",
-        @"water_heater": @"Scaldacqua",
-        @"weather": @"Meteo",
-        @"person": @"Persone",
-        @"number": @"Numeri",
-        @"input_number": @"Numeri",
-        @"select": @"Selezioni",
-        @"input_select": @"Selezioni"
+        @"light": NL(@"Luci"),
+        @"switch": NL(@"Interruttori"),
+        @"input_boolean": NL(@"Interruttori virtuali"),
+        @"fan": NL(@"Ventilatori"),
+        @"cover": NL(@"Tapparelle e tende"),
+        @"climate": NL(@"Clima"),
+        @"media_player": NL(@"Lettori multimediali"),
+        @"vacuum": NL(@"Robot aspirapolvere"),
+        @"lock": NL(@"Serrature"),
+        @"sensor": NL(@"Sensori"),
+        @"binary_sensor": NL(@"Sensori binari"),
+        @"scene": NL(@"Scene"),
+        @"script": NL(@"Script"),
+        @"button": NL(@"Pulsanti"),
+        @"humidifier": NL(@"Umidificatori"),
+        @"water_heater": NL(@"Scaldacqua"),
+        @"weather": NL(@"Meteo"),
+        @"person": NL(@"Persone"),
+        @"number": NL(@"Numeri"),
+        @"input_number": NL(@"Numeri"),
+        @"select": NL(@"Selezioni"),
+        @"input_select": NL(@"Selezioni")
     };
     return names[domain] ?: domain;
 }

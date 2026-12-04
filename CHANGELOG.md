@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0 build 51
+
+- interfaccia disponibile in italiano, inglese, francese, tedesco e
+  spagnolo; le altre lingue di sistema usano l'inglese;
+- scelta della lingua nelle impostazioni (Sistema o una lingua specifica),
+  applicata subito senza riavviare l'app;
+- numeri, date, giorni della settimana e tempi relativi formattati secondo
+  la lingua scelta;
+- la voce di menu "Aggiornamenti" diventa "Impostazioni".
+
 ## 0.9.0 build 50
 
 - importazione di una vista Lovelace come dashboard personalizzata (menu

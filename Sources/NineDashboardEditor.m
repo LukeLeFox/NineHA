@@ -1,4 +1,5 @@
 #import "NineDashboardEditor.h"
+#import "NineL10n.h"
 #import "NineCustomDashboards.h"
 #import "NineEntity.h"
 #import "NineIcons.h"
@@ -48,7 +49,7 @@ static UITableViewCell *NineEditorEntityCell(UITableView *tableView,
         icon.textColor = NTDisabledText();
         circle.backgroundColor = [NTDisabledText() colorWithAlphaComponent:.2f];
         cell.textLabel.text = entityID;
-        cell.detailTextLabel.text = @"Entità non trovata";
+        cell.detailTextLabel.text = NL(@"Entità non trovata");
     }
 
     return cell;
@@ -89,7 +90,7 @@ static UITableViewCell *NineEditorEntityCell(UITableView *tableView,
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"Modifica dashboard";
+    self.title = NL(@"Modifica dashboard");
     NTStyleTableView(self.tableView);
     self.tableView.editing = YES;
     self.tableView.allowsSelectionDuringEditing = YES;
@@ -164,21 +165,21 @@ static NSInteger const NineEditorItemOffset = 2;
 
 - (NSString *)tableView:(UITableView *)tableView
 titleForHeaderInSection:(NSInteger)section {
-    if (section == 0) return @"Dashboard";
+    if (section == 0) return NL(@"Dashboard");
     if ([self isDashboardSection:section]) {
-        return [NSString stringWithFormat:@"Sezione %ld", (long)section];
+        return [NSString stringWithFormat:NL(@"Sezione %ld"), (long)section];
     }
-    return @"Gestione";
+    return NL(@"Gestione");
 }
 
 - (NSString *)tableView:(UITableView *)tableView
 titleForFooterInSection:(NSInteger)section {
     if (section == 0) {
-        return @"La dashboard è salvata su questo dispositivo e compare "
-               "nel menu laterale.";
+        return NL(@"La dashboard è salvata su questo dispositivo e compare "
+               "nel menu laterale.");
     }
     if (section == [self dashboardSectionCount]) {
-        return @"Trascina le entità per riordinarle, anche tra sezioni diverse.";
+        return NL(@"Trascina le entità per riordinarle, anche tra sezioni diverse.");
     }
     return nil;
 }
@@ -210,11 +211,11 @@ titleForFooterInSection:(NSInteger)section {
     if (section == 0) {
         UITableViewCell *cell = [self plainCell:tableView];
         if (row == 0) {
-            cell.textLabel.text = @"Nome";
+            cell.textLabel.text = NL(@"Nome");
             cell.detailTextLabel.text = self.dashboard[@"name"];
             cell.editingAccessoryType = UITableViewCellAccessoryDisclosureIndicator;
         } else {
-            cell.textLabel.text = @"Mostra all'avvio";
+            cell.textLabel.text = NL(@"Mostra all'avvio");
             UISwitch *toggle = [[UISwitch alloc] init];
             toggle.on = [[NineCustomDashboards
                 startDashboardIDForServer:self.serverURL]
@@ -233,8 +234,8 @@ titleForFooterInSection:(NSInteger)section {
         if (row == 0) {
             UITableViewCell *cell = [self plainCell:tableView];
             NSString *title = self.dashboard[@"sections"][section - 1][@"title"];
-            cell.textLabel.text = @"Titolo";
-            cell.detailTextLabel.text = [title length] ? title : @"Nessun titolo";
+            cell.textLabel.text = NL(@"Titolo");
+            cell.detailTextLabel.text = [title length] ? title : NL(@"Nessun titolo");
             cell.editingAccessoryType = UITableViewCellAccessoryDisclosureIndicator;
             return cell;
         }
@@ -246,9 +247,9 @@ titleForFooterInSection:(NSInteger)section {
             NSString *detail = [NineCustomDashboards titleForStyle:style];
             if ([style isEqualToString:@"clock"]) {
                 detail = [detail stringByAppendingString:
-                    [info[@"format"] isEqual:@"12"] ? @" 12h" : @" 24h"];
+                    [info[@"format"] isEqual:@"12"] ? NL(@" 12h") : NL(@" 24h")];
             }
-            cell.textLabel.text = @"Tipo";
+            cell.textLabel.text = NL(@"Tipo");
             cell.detailTextLabel.text = detail;
             cell.editingAccessoryType = UITableViewCellAccessoryDisclosureIndicator;
             return cell;
@@ -257,7 +258,7 @@ titleForFooterInSection:(NSInteger)section {
         if (row == [self addRowForSection:section]) {
             UITableViewCell *cell = [self plainCell:tableView];
             BOOL weather = [[self sectionAt:section][@"style"] isEqual:@"weather"];
-            cell.textLabel.text = weather ? @"Scegli entità meteo…" : @"Aggiungi entità…";
+            cell.textLabel.text = weather ? NL(@"Scegli entità meteo…") : NL(@"Aggiungi entità…");
             cell.textLabel.textColor = NTPrimary();
             return cell;
         }
@@ -275,10 +276,10 @@ titleForFooterInSection:(NSInteger)section {
 
     UITableViewCell *cell = [self plainCell:tableView];
     if (row == 0) {
-        cell.textLabel.text = @"Aggiungi sezione";
+        cell.textLabel.text = NL(@"Aggiungi sezione");
         cell.textLabel.textColor = NTPrimary();
     } else {
-        cell.textLabel.text = @"Elimina dashboard";
+        cell.textLabel.text = NL(@"Elimina dashboard");
         cell.textLabel.textColor = NTHex(0xFF6E60, 1);
     }
     return cell;
@@ -309,7 +310,7 @@ shouldIndentWhileEditingRowAtIndexPath:(NSIndexPath *)indexPath {
 
 - (NSString *)tableView:(UITableView *)tableView
 titleForDeleteConfirmationButtonForRowAtIndexPath:(NSIndexPath *)indexPath {
-    return indexPath.row == 0 ? @"Elimina sezione" : @"Rimuovi";
+    return indexPath.row == 0 ? NL(@"Elimina sezione") : NL(@"Rimuovi");
 }
 
 - (void)tableView:(UITableView *)tableView
@@ -401,7 +402,7 @@ moveRowAtIndexPath:(NSIndexPath *)from
     NSInteger row = indexPath.row;
 
     if (section == 0 && row == 0) {
-        [self askText:@"Nome della dashboard"
+        [self askText:NL(@"Nome della dashboard")
               current:self.dashboard[@"name"]
            completion:^(NSString *text) {
             if (!text.length) return;
@@ -424,7 +425,7 @@ moveRowAtIndexPath:(NSIndexPath *)from
 
         if (row == 0) {
             NSString *current = self.dashboard[@"sections"][section - 1][@"title"];
-            [self askText:@"Titolo della sezione"
+            [self askText:NL(@"Titolo della sezione")
                   current:current
                completion:^(NSString *text) {
                 NSMutableArray *sections = [self sections];
@@ -464,16 +465,16 @@ moveRowAtIndexPath:(NSIndexPath *)from
 
 - (void)chooseStyleForSection:(NSInteger)section {
     UIAlertController *menu = [UIAlertController
-        alertControllerWithTitle:@"Tipo di sezione"
+        alertControllerWithTitle:NL(@"Tipo di sezione")
                          message:nil
                   preferredStyle:UIAlertControllerStyleActionSheet];
 
     NSArray *options = @[
-        @[@"Tile", @"tiles", @""],
-        @[@"Griglia valori (sensori)", @"grid", @""],
-        @[@"Orologio 24h", @"clock", @"24"],
-        @[@"Orologio 12h", @"clock", @"12"],
-        @[@"Meteo con previsioni", @"weather", @""]
+        @[NL(@"Tile"), @"tiles", @""],
+        @[NL(@"Griglia valori (sensori)"), @"grid", @""],
+        @[NL(@"Orologio 24h"), @"clock", @"24"],
+        @[NL(@"Orologio 12h"), @"clock", @"12"],
+        @[NL(@"Meteo con previsioni"), @"weather", @""]
     ];
 
     for (NSArray *option in options) {
@@ -486,7 +487,7 @@ moveRowAtIndexPath:(NSIndexPath *)from
             }];
         }]];
     }
-    [menu addAction:[UIAlertAction actionWithTitle:@"Annulla"
+    [menu addAction:[UIAlertAction actionWithTitle:NL(@"Annulla")
                                              style:UIAlertActionStyleCancel
                                            handler:nil]];
 
@@ -503,7 +504,7 @@ moveRowAtIndexPath:(NSIndexPath *)from
         [indexPath.row - NineEditorItemOffset];
     NSString *current = [self sectionAt:section][@"names"][entityID];
 
-    [self askText:@"Nome da mostrare (vuoto = predefinito)"
+    [self askText:NL(@"Nome da mostrare (vuoto = predefinito)")
           current:current ?: NEName(self.stateByID[entityID], self.registry[entityID])
        completion:^(NSString *text) {
         [self updateSection:section with:^(NSMutableDictionary *edited) {
@@ -569,14 +570,14 @@ moveRowAtIndexPath:(NSIndexPath *)from
 
 - (void)confirmDelete {
     UIAlertController *alert = [UIAlertController
-        alertControllerWithTitle:@"Eliminare la dashboard?"
+        alertControllerWithTitle:NL(@"Eliminare la dashboard?")
                          message:self.dashboard[@"name"]
                   preferredStyle:UIAlertControllerStyleAlert];
 
-    [alert addAction:[UIAlertAction actionWithTitle:@"Annulla"
+    [alert addAction:[UIAlertAction actionWithTitle:NL(@"Annulla")
                                               style:UIAlertActionStyleCancel
                                             handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Elimina"
+    [alert addAction:[UIAlertAction actionWithTitle:NL(@"Elimina")
                                               style:UIAlertActionStyleDestructive
                                             handler:^(UIAlertAction *a) {
         [NineCustomDashboards deleteDashboardWithID:self.dashboardID
@@ -601,10 +602,10 @@ moveRowAtIndexPath:(NSIndexPath *)from
         field.clearButtonMode = UITextFieldViewModeWhileEditing;
     }];
 
-    [alert addAction:[UIAlertAction actionWithTitle:@"Annulla"
+    [alert addAction:[UIAlertAction actionWithTitle:NL(@"Annulla")
                                               style:UIAlertActionStyleCancel
                                             handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Salva"
+    [alert addAction:[UIAlertAction actionWithTitle:NL(@"Salva")
                                               style:UIAlertActionStyleDefault
                                             handler:^(UIAlertAction *a) {
         NSString *text = [alert.textFields.firstObject.text
@@ -655,20 +656,20 @@ moveRowAtIndexPath:(NSIndexPath *)from
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"Scegli entità";
+    self.title = NL(@"Scegli entità");
     NTStyleTableView(self.tableView);
     self.tableView.rowHeight = 54;
     self.tableView.separatorInset = UIEdgeInsetsMake(0, 54, 0, 0);
     self.tableView.keyboardDismissMode = UIScrollViewKeyboardDismissModeOnDrag;
 
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc]
-        initWithTitle:@"Fine" style:UIBarButtonItemStyleDone
+        initWithTitle:NL(@"Fine") style:UIBarButtonItemStyleDone
                target:self action:@selector(done)];
 
     self.search = [[UISearchBar alloc]
         initWithFrame:CGRectMake(0, 0, self.view.bounds.size.width, 48)];
     self.search.delegate = self;
-    self.search.placeholder = @"Cerca per nome o entity_id";
+    self.search.placeholder = NL(@"Cerca per nome o entity_id");
     self.search.searchBarStyle = UISearchBarStyleMinimal;
     self.search.barStyle = UIBarStyleBlack;
     self.search.keyboardAppearance = UIKeyboardAppearanceDark;

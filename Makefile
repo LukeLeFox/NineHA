@@ -10,6 +10,7 @@ APPLICATION_NAME = NineHA
 NineHA_FILES = main.m \
 	Sources/NineAuth.m \
 	Sources/NineTheme.m \
+	Sources/NineL10n.m \
 	Sources/NineIcons.m \
 	Sources/NineEntity.m \
 	Sources/NineControls.m \

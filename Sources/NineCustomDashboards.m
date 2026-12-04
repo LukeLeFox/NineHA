@@ -1,4 +1,5 @@
 #import "NineCustomDashboards.h"
+#import "NineL10n.h"
 
 NSString *const NineCustomDashboardsChangedNotification =
     @"NineHA.CustomDashboardsChanged";
@@ -22,7 +23,7 @@ static NSString *NCDStartKey(NSString *server) {
         return nil;
 
     NSString *name = [value[@"name"] isKindOfClass:[NSString class]]
-        ? value[@"name"] : @"Dashboard";
+        ? value[@"name"] : NL(@"Dashboard");
 
     NSMutableArray *sections = [NSMutableArray array];
     id rawSections = value[@"sections"];
@@ -121,7 +122,7 @@ static NSString *NCDStartKey(NSString *server) {
     NSMutableArray *dashboards = [[self dashboardsForServer:server] mutableCopy];
     [dashboards addObject:@{
         @"id": identifier,
-        @"name": clean.length ? clean : @"Nuova dashboard",
+        @"name": clean.length ? clean : NL(@"Nuova dashboard"),
         @"sections": @[@{@"title": @"", @"items": @[]}]
     }];
 
@@ -142,10 +143,10 @@ static NSString *NCDStartKey(NSString *server) {
 }
 
 + (NSString *)titleForStyle:(NSString *)style {
-    if ([style isEqualToString:@"grid"]) return @"Griglia valori";
-    if ([style isEqualToString:@"clock"]) return @"Orologio";
-    if ([style isEqualToString:@"weather"]) return @"Meteo";
-    return @"Tile";
+    if ([style isEqualToString:@"grid"]) return NL(@"Griglia valori");
+    if ([style isEqualToString:@"clock"]) return NL(@"Orologio");
+    if ([style isEqualToString:@"weather"]) return NL(@"Meteo");
+    return NL(@"Tile");
 }
 
 + (void)saveDashboard:(NSDictionary *)dashboard server:(NSString *)server {

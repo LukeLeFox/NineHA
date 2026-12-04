@@ -1,4 +1,5 @@
 #import "NineControls.h"
+#import "NineL10n.h"
 #import "NineIcons.h"
 #import "NineTheme.h"
 #import "NineEntity.h"
@@ -220,16 +221,16 @@
 
     NSMutableArray *details = [NSMutableArray array];
     if ([attrs[@"humidity"] isKindOfClass:[NSNumber class]])
-        [details addObject:[NSString stringWithFormat:@"Umidità %@ %%",
+        [details addObject:[NSString stringWithFormat:NL(@"Umidità %@ %%"),
             NEFormatNumber([attrs[@"humidity"] doubleValue], 0)]];
     if ([attrs[@"wind_speed"] isKindOfClass:[NSNumber class]]) {
         NSString *windUnit = [attrs[@"wind_speed_unit"] isKindOfClass:[NSString class]]
             ? attrs[@"wind_speed_unit"] : @"";
-        [details addObject:[NSString stringWithFormat:@"Vento %@ %@",
+        [details addObject:[NSString stringWithFormat:NL(@"Vento %@ %@"),
             NEFormatNumber([attrs[@"wind_speed"] doubleValue], 0), windUnit]];
     }
     self.detailsLabel.text = [details componentsJoinedByString:@"\n"];
-    self.accessibilityLabel = [NSString stringWithFormat:@"Meteo, %@, %@",
+    self.accessibilityLabel = [NSString stringWithFormat:NL(@"Meteo, %@, %@"),
         self.conditionLabel.text ?: @"", self.temperatureLabel.text ?: @""];
 
     [self rebuildDays];
@@ -251,9 +252,9 @@
         parser.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
         parser.dateFormat = @"yyyy-MM-dd'T'HH:mm:ssZZZZZ";
         weekday = [[NSDateFormatter alloc] init];
-        weekday.locale = [NSLocale localeWithLocaleIdentifier:@"it_IT"];
         weekday.dateFormat = @"EEE";
     });
+    weekday.locale = NLLocale();
 
     NSUInteger count = MIN((NSUInteger)5, self.forecast.count);
     for (NSUInteger i = 0; i < count; i++) {
@@ -404,19 +405,27 @@
 
 - (void)tick {
     static NSDateFormatter *time24, *time12, *date;
+    static NSString *language;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
-        NSLocale *italian = [NSLocale localeWithLocaleIdentifier:@"it_IT"];
         time24 = [[NSDateFormatter alloc] init];
-        time24.locale = italian;
         time24.dateFormat = @"HH:mm:ss";
         time12 = [[NSDateFormatter alloc] init];
-        time12.locale = [NSLocale localeWithLocaleIdentifier:@"en_US"];
         time12.dateFormat = @"h:mm:ss a";
         date = [[NSDateFormatter alloc] init];
-        date.locale = italian;
-        date.dateFormat = @"EEEE d MMMM";
     });
+
+    // Formati ricostruiti solo quando cambia la lingua dell'app.
+    if (![language isEqualToString:NLCurrentLanguage()]) {
+        language = NLCurrentLanguage();
+        NSLocale *locale = NLLocale();
+        time24.locale = locale;
+        time12.locale = locale;
+        date.locale = locale;
+        date.dateFormat = [NSDateFormatter dateFormatFromTemplate:@"EEEEdMMMM"
+                                                          options:0
+                                                           locale:locale];
+    }
 
     NSDate *now = [NSDate date];
     self.timeLabel.text = [(self.twelveHour ? time12 : time24) stringFromDate:now];
@@ -659,7 +668,7 @@
     _bottomIcon.iconName = self.offIcon;
     _topIcon.textColor = self.on ? [UIColor whiteColor] : NTSecondaryText();
     _bottomIcon.textColor = self.on ? NTSecondaryText() : [UIColor whiteColor];
-    self.accessibilityValue = self.on ? @"Acceso" : @"Spento";
+    self.accessibilityValue = self.on ? NL(@"Acceso") : NL(@"Spento");
 }
 
 - (void)setOn:(BOOL)on {

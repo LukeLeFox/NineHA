@@ -1,4 +1,5 @@
 #import "NineServersController.h"
+#import "NineL10n.h"
 #import "NineTheme.h"
 
 @implementation NineServersController
@@ -6,7 +7,7 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
 
-    self.title = @"Server";
+    self.title = NL(@"Server");
     NTStyleTableView(self.tableView);
     self.tableView.tableFooterView = [[UIView alloc] init];
 }
@@ -44,9 +45,9 @@
 - (NSString *)tableView:(UITableView *)tableView
 titleForHeaderInSection:(NSInteger)section {
 
-    if (section == 0) return @"Collegati a";
-    if (section == 1) return @"Predefinito all'avvio";
-    return @"Gestione";
+    if (section == 0) return NL(@"Collegati a");
+    if (section == 1) return NL(@"Predefinito all'avvio");
+    return NL(@"Gestione");
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView
@@ -68,9 +69,9 @@ titleForHeaderInSection:(NSInteger)section {
     cell.textLabel.textColor = NTText();
 
     if (indexPath.section == 2) {
-        cell.textLabel.text = @"Aggiungi server";
+        cell.textLabel.text = NL(@"Aggiungi server");
         cell.textLabel.textColor = NTPrimary();
-        cell.detailTextLabel.text = @"Configura URL e autenticazione";
+        cell.detailTextLabel.text = NL(@"Configura URL e autenticazione");
         return cell;
     }
 
@@ -90,8 +91,8 @@ titleForHeaderInSection:(NSInteger)section {
         BOOL selected = [active isEqualToString:url];
 
         cell.detailTextLabel.text = selected
-            ? @"Server attualmente utilizzato"
-            : @"Tocca per collegarti";
+            ? NL(@"Server attualmente utilizzato")
+            : NL(@"Tocca per collegarti");
 
         cell.accessoryType = selected
             ? UITableViewCellAccessoryCheckmark
@@ -100,8 +101,8 @@ titleForHeaderInSection:(NSInteger)section {
         BOOL selected = [preferred isEqualToString:url];
 
         cell.detailTextLabel.text = selected
-            ? @"Predefinito"
-            : @"Tocca per impostare come predefinito";
+            ? NL(@"Predefinito")
+            : NL(@"Tocca per impostare come predefinito");
 
         cell.accessoryType = selected
             ? UITableViewCellAccessoryCheckmark
